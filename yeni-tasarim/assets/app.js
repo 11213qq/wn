@@ -256,15 +256,20 @@
   let menuQuery = "";
   let menuSort = "default";
 
+  const catIcons = {
+    all: '<path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/>',
+    ekmek: '<path d="M3 13c0-4 4-7 9-7s9 3 9 7v1a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z"/><path d="M3 13h18M8 9.5l1.5 1.5M12 9l1.5 1.5M16 9.5l1.5 1.5"/>',
+    porsiyon: '<circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3.5"/><path d="M3 4v5M5 4v5M4 9v11M21 4c-1.5 1-2 3-2 5h2v11"/>',
+    balik: '<path d="M2 12c3-5 9-7 14-4 2 1 3 2.5 4 4-1 1.5-2 3-4 4-5 3-11 1-14-4z"/><path d="M20 12l2-3v6zM8 12v.01M12 9c1 2 1 4 0 6"/>',
+    salata: '<path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M7 12c0-3 2-6 5-6s5 3 5 6M12 6v6M9 8c1 1 2 2 3 4"/>'
+  };
+  const catIcon = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${catIcons[id]}</svg>`;
+
   function renderMenuFilters() {
     const el = $("menu-filters");
     if (!el) return;
-    const allBtn = `<button class="home-tab" type="button" data-menu-cat="all" aria-pressed="${menuCat === "all"}">Tümü (${products.length})</button>`;
-    const catBtns = categories.map(c => {
-      const cnt = products.filter(p => p.cat === c.id).length;
-      return `<button class="home-tab" type="button" data-menu-cat="${c.id}" aria-pressed="${menuCat === c.id}">${c.label} (${cnt})</button>`;
-    }).join("");
-    el.innerHTML = allBtn + catBtns;
+    const tab = (id, label, cnt) => `<button class="mtab" type="button" data-menu-cat="${id}" aria-pressed="${menuCat === id}"><span class="mtab-ic">${catIcon(id)}</span><span class="mtab-label">${label}</span><span class="visually-hidden">, ${cnt} ürün</span></button>`;
+    el.innerHTML = tab("all", "Tümü", products.length) + categories.map(c => tab(c.id, c.label, products.filter(p => p.cat === c.id).length)).join("");
   }
 
   function renderMenuPage() {
@@ -283,34 +288,30 @@
       if (!items.length) return "";
       shown += items.length;
       return `
-        <section style="padding-block:24px 12px" aria-labelledby="cat-${c.id}">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line-strong);padding-bottom:12px;margin-bottom:24px">
-            <h2 id="cat-${c.id}" style="margin:0;font-size:clamp(22px,2.4vw,28px);font-weight:600;letter-spacing:-0.02em;color:var(--ink)">${c.label}</h2>
-            <span style="font-size:13px;font-weight:500;color:var(--muted)">${items.length} çeşit</span>
-          </div>
-          <div class="menu-grid" data-count="${items.length}">
+        <section class="mgroup" aria-labelledby="cat-${c.id}">
+          <header class="mgroup-head">
+            <span class="mgroup-ic">${catIcon(c.id)}</span>
+            <h2 id="cat-${c.id}">${c.label}</h2>
+            <span class="mgroup-count">${items.length} çeşit</span>
+          </header>
+          <div class="mgrid">
             ${items.map(({ p, i }, idx) => {
               const soldOut = p.available === false;
-              const badge = soldOut ? `<span class="dish-badge" aria-hidden="true">Tükendi</span>` : (p.badge ? `<span class="dish-badge${p.warm ? " warm" : ""}" aria-hidden="true">${p.badge}</span>` : "");
-              const isHeroDish = c.id === "ekmek" && idx === 0;
+              const eager = c.id === "ekmek" && idx < 4;
+              const qty = tray[i] || 0;
               return `
-                <article class="dish-card${(tray[i] || 0) > 0 ? " in-tray" : ""}"${soldOut ? ' style="opacity:.72"' : ""}>
-                  <div class="dish-top">
-                    <button class="dish-media" type="button" data-item="${i}" aria-label="${p.name} detaylarını gör">
-                      <img src="${images[p.img]}" alt="${p.name}" width="640" height="640" loading="${isHeroDish ? "eager" : "lazy"}"${isHeroDish ? ' fetchpriority="high"' : ""} decoding="async">
-                    </button>
-                    ${badge}
-                  </div>
-                  <div class="dish-body">
-                    <span class="dish-cat">${c.label}</span>
-                    <h3 class="dish-title">${p.name}</h3>
-                    <p class="dish-desc">${p.desc}</p>
-                    <div class="dish-foot">
-                      <span class="row-price">${fmt(p.price)}</span>
-                      <div style="display:flex;gap:6px;align-items:center">
-                        <button class="yy-btn" style="min-height:36px;padding:0 12px;font-size:13px" type="button" data-item="${i}">Detay</button>
-                        ${actionControlMarkup(p, i)}
-                      </div>
+                <article class="mcard${qty > 0 ? " in-tray" : ""}${soldOut ? " is-out" : ""}" style="--blob:${i % 4}">
+                  <button class="mcard-plate" type="button" data-item="${i}" aria-label="${p.name} detaylarını gör">
+                    <span class="mcard-state">${soldOut ? "Tükendi" : p.badge || "Mevcut"}</span>
+                    <span class="mcard-price">${fmt(p.price)}</span>
+                    <img src="${images[p.img]}" alt="" width="640" height="640" loading="${eager ? "eager" : "lazy"}"${idx === 0 && c.id === "ekmek" ? ' fetchpriority="high"' : ""} decoding="async">
+                  </button>
+                  <div class="mcard-body">
+                    <h3 class="mcard-name">${p.name}</h3>
+                    <p class="mcard-desc">${p.desc}</p>
+                    <div class="mcard-foot">
+                      <button class="mcard-more" type="button" data-item="${i}">İncele <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+                      ${actionControlMarkup(p, i)}
                     </div>
                   </div>
                 </article>

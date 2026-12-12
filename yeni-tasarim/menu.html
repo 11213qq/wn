@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#111315">
+  <meta name="theme-color" content="#06303b">
   <title>Menü · Yiyingari Balık Ekmek</title>
+  <meta name="claude:search" content="Bir balık ekmek restoranının dijital menü sayfası tasarımı. Ekmek arası, porsiyon, ızgara balık ve salata kategorilerinde ürünler fiyatlarıyla listelenir; ürünler masa listesine eklenir ve masa numarasıyla sipariş gönderilir. QR menü, restoran menüsü.">
   <meta name="yiyingari-api-origin" content="https://yiyingari-api.onrender.com">
   <meta name="description" content="Yiyingari Balık Ekmek tam menüsü: ekmek arası balıklar, porsiyonlar, ızgara çipura, levrek ve mevsim salatası fiyatları.">
   <link rel="canonical" href="https://yiyingari-api.onrender.com/menu.html">
@@ -19,9 +20,9 @@
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/f4.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/f6.woff2" crossorigin>
   <link rel="stylesheet" href="./assets/fonts.css">
-  <link rel="stylesheet" href="./assets/site.css"><link rel="stylesheet" href="./assets/mobile.css">
+  <link rel="stylesheet" href="./assets/site.css"><link rel="stylesheet" href="./assets/mobile.css"><link rel="stylesheet" href="./assets/menu.css">
 </head>
-<body>
+<body class="page-menu">
 <a class="yy-skip" href="#main">Ana içeriğe geç</a>
 
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -34,56 +35,52 @@
   <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
 </svg>
 
-<header class="site-header" role="banner">
-  <div class="wrap top">
-    <a class="brand" href="./" aria-label="Yiyingari ana sayfa">
-      <img src="./assets/logo.png" alt="Yiyingari" width="224" height="62">
-    </a>
-    <nav aria-label="Ana gezinme">
-      <a href="./">Ana sayfa</a>
-      <a href="./">Çark Çevir!</a>
-      <button class="tray-btn" type="button" data-open-tray aria-label="Masa listem">
-        <svg aria-hidden="true"><use href="#i-bag"/></svg>
-        <span class="tray-label">Masa listem</span>
-        <span class="tray-badge" data-tray-count data-count="0"></span>
-      </button>
-      <a class="nav-cta" href="./menu.html" aria-current="page">Menü</a>
-    </nav>
+<header class="mtop" role="banner">
+  <div class="wrap mtop-row">
+    <a class="mtop-icon" href="./" aria-label="Ana sayfaya dön"><svg aria-hidden="true"><use href="#i-back"/></svg></a>
+    <a class="mtop-brand" href="./" aria-label="Yiyingari ana sayfa"><img src="./assets/logo.png" alt="Yiyingari" width="224" height="62"></a>
+    <div class="mtop-actions">
+      <button class="mtop-icon" type="button" data-yy="wheel" aria-label="Çark çevir"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 14h24v6H4zM7 20v10h18V20M16 14v16M16 14C2 15 5 0 12 5c4 3 4 9 4 9s1-12 7-9c8 4-3 10-7 9Z"/></svg></button>
+      <button class="mtop-icon mtop-tray" type="button" data-open-tray aria-label="Masa listem"><svg aria-hidden="true"><use href="#i-bag"/></svg><span class="tray-badge" data-tray-count data-count="0"></span></button>
+    </div>
   </div>
+  <nav class="wrap mtabs" id="menu-filters" aria-label="Menü kategorileri"></nav>
 </header>
 
-<div class="menu-bar">
-  <div class="wrap">
-    <div class="menu-controls">
-      <label class="search-box">
-        <svg aria-hidden="true"><use href="#i-search"/></svg>
-        <input id="menu-search" type="search" placeholder="Sardalya, kalamar, levrek ara…" aria-label="Menüde ürün ara" autocomplete="off">
-      </label>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <select id="menu-sort" class="sort-select" aria-label="Sıralama">
-          <option value="default">Sırala: Varsayılan</option>
-          <option value="asc">Fiyat: En uygun</option>
-          <option value="desc">Fiyat: Yüksekten düşüğe</option>
-        </select>
-        <button class="yy-btn" type="button" data-open-suggest>Ne yesem?</button>
-      </div>
+<section class="mhero" aria-labelledby="menu-title">
+  <div class="wrap mhero-in">
+    <div class="mhero-copy">
+      <p class="mhero-kicker">Bugün tezgâhta</p>
+      <h1 class="mhero-title" id="menu-title">Menü</h1>
+      <p class="mhero-sub"><span id="menu-count" aria-live="polite">13 lezzet</span> · Kuşadası sahilinden günlük taze balık</p>
     </div>
-    <nav class="home-tabs" id="menu-filters" style="margin:12px 0 0" aria-label="Menü kategorileri"></nav>
+    <div class="mhero-tools">
+      <label class="msearch">
+        <svg aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="menu-search" type="search" placeholder="Sardalya, kalamar, levrek ara" aria-label="Menüde ürün ara" autocomplete="off">
+      </label>
+      <select id="menu-sort" class="msort" aria-label="Sıralama">
+        <option value="default">Menü sırası</option>
+        <option value="asc">Fiyat: en uygun</option>
+        <option value="desc">Fiyat: en yüksek</option>
+      </select>
+      <button class="mpill" type="button" data-open-suggest>Ne yesem?</button>
+    </div>
   </div>
-</div>
+  <svg class="mhero-foam" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+    <path class="foam-3" d="M0 40c120-30 260 25 400 6s250-40 390-10 260 40 400 8 200-20 250-14V90H0z"/>
+    <path class="foam-2" d="M0 52c140-24 280 22 430 6s260-34 400-8 250 34 380 6 180-18 230-12V90H0z"/>
+    <path class="foam-1" d="M0 64c150-18 300 18 450 6s270-28 410-6 260 26 380 4 150-12 200-8V90H0z"/>
+  </svg>
+</section>
 
-<main class="wrap" id="main" tabindex="-1" style="padding-block:28px 64px">
-  <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:12px">
-    <h1 class="menu-page-title">Menü</h1>
-    <span id="menu-count" style="font-size:14px;font-weight:500;color:var(--muted)" aria-live="polite">13 lezzet</span>
-  </div>
-
+<main class="wrap mmain" id="main" tabindex="-1">
   <div id="menu-groups"></div>
-  <div id="menu-empty" hidden style="padding:40px 20px;text-align:center;border:1px dashed var(--line-strong);border-radius:12px">
-    <p style="margin:0 0 12px;font-weight:700">Aramana uygun ürün bulunamadı.</p>
-    <button class="yy-btn yy-primary" id="menu-reset" type="button">Tüm menüyü göster</button>
+  <div id="menu-empty" class="mempty" hidden>
+    <p>Aramana uygun ürün bulunamadı.</p>
+    <button class="mpill mpill--solid" id="menu-reset" type="button">Tüm menüyü göster</button>
   </div>
-  <p style="margin:24px 0 0;font-size:14px;color:var(--muted)">Fiyatlar Türk lirasıdır. Masa listene ekle, masa numaranı seç ve siparişini gönder; ödeme işletmede yapılır. Ürün görselleri temsilidir.</p>
+  <p class="mnote">Fiyatlar Türk lirasıdır. Masa listene ekle, masa numaranı seç ve siparişini gönder; ödeme işletmede yapılır. Ürün görselleri temsilidir.</p>
 </main>
 
 <footer class="site-footer">
@@ -91,7 +88,7 @@
     <div class="footer-grid" style="padding-top:0">
       <div class="footer-info">
         <strong>Yiyingari Balık Ekmek</strong>
-        <p>Türkmen Mah. Atatürk Bulvarı No: 11, Kuşadası · Her gün 11:00 – 23:00</p>
+        <p>Türkmen Mah. Atatürk Bulvarı No: 11, Kuşadası · Her gün 11:00-23:00</p>
       </div>
       <div class="footer-links">
         <a href="./">Ana sayfaya dön</a>
@@ -143,7 +140,7 @@
 
     <div class="poster-contact">
       <span>Atatürk Blv. No: 11, Kuşadası</span>
-      <span>11:00 – 23:00</span>
+      <span>11:00-23:00</span>
       <span>@yiyingaribalikekmek</span>
     </div>
   </div>
