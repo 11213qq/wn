@@ -23,4 +23,19 @@ Barındırma ayarlarında `BUSINESS_LEGAL_NAME`, `BUSINESS_ADDRESS`, `BUSINESS_E
 
 Sitedeki gizlilik bölümü uygulamanın mevcut veri kullanımını açıklar. Yayın öncesinde işletmenin veri sorumlusu bilgilerini, her işlem için hukuki sebebi, OpenAI ve barındırma sağlayıcısına aktarımın koşullarını ve başvuru kanalını doğrulayıp aydınlatma metnini tamamlayın. Menü ve marka görsellerinin kullanım haklarını kayıtlarla teyit edin.
 
-Sitede çevrimiçi sipariş, ödeme, analitik veya gömülü sosyal medya içeriği bulunmaz. Bunlar sonradan eklenirse ilgili bilgilendirme ve tercih akışını özelliklerle birlikte güncelleyin.
+Sitede çevrimiçi ödeme, analitik veya gömülü sosyal medya içeriği bulunmaz. Bunlar sonradan eklenirse ilgili bilgilendirme ve tercih akışını özelliklerle birlikte güncelleyin.
+
+## Masa siparişi ve kalıcı disk (Render)
+
+Müşteriler masadan sipariş verir; siparişler, garson/hesap çağrıları ve fiyatlar `DATA_DIR` içindeki JSON dosyalarına (`orders.json`, `prices.json`) yazılır. Render'ın ücretsiz planında disk kalıcı değildir: sunucu her yeniden başladığında veya uykudan uyandığında bu dosyalar silinir. Bu yüzden `render.yaml` artık **Starter** planı ve `/var/data` yoluna bağlı 1 GB kalıcı disk kullanır (`DATA_DIR=/var/data`).
+
+Render panelinde mevcut servis için yapılacaklar:
+
+1. Servis → **Settings → Instance Type**: Starter seçin (ücretli).
+2. Servis → **Disks → Add Disk**: ad `yiyingari-data`, mount path `/var/data`, boyut 1 GB.
+3. Servis → **Environment**: `DATA_DIR=/var/data` ve `TABLE_COUNT=100` ekleyin. `ADMIN_PASSWORD` tanımlı olmalı.
+4. Değişiklikleri GitHub'a gönderin; Render yeniden yayınlar.
+
+Kalıcı disk takılı serviste sıfır kesintili yayın olmaz; her yayında site birkaç saniye kapanır. Yayını yoğun saat dışında yapın. Starter planda sunucu uykuya geçmez.
+
+Masa QR kodları: yönetim panelinde **Masalar** ekranındaki "100 masanın bağlantılarını kopyala" düğmesi her masanın `…/menu.html?masa=N` bağlantısını verir. Bunları QR koda çevirip masalara yapıştırın.

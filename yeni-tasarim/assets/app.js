@@ -15,16 +15,16 @@
   };
 
   const products = [
-    { name: "Sardalya Ekmek", price: 170, cat: "ekmek", img: "sardalya-ekmek", badge: "Çok satan", warm: true, desc: "Izgara sardalya, taze soğan, yeşillik, limon", allergen: "Balık" },
-    { name: "Hamsi Ekmek", price: 170, cat: "ekmek", img: "hamsi-ekmek", desc: "Tava hamsi, yeşillik, taze soğan, limon", allergen: "Balık" },
-    { name: "Mezgit Ekmek", price: 240, cat: "ekmek", img: "mezgit-ekmek", desc: "Çıtır mezgit fileto, yeşillik, limon", allergen: "Balık" },
-    { name: "Kalamar Ekmek", price: 260, cat: "ekmek", img: "kalamar-ekmek", desc: "Kalamar tava, tarator sos, yeşillik", allergen: "Yumuşakça" },
-    { name: "Midye Ekmek", price: 200, cat: "ekmek", img: "midye-ekmek", desc: "Midye tava, tarator sos, sıcak ekmek", allergen: "Yumuşakça" },
-    { name: "Sardalya Porsiyon", price: 320, cat: "porsiyon", img: "sardalya-porsiyon", desc: "Tabakta ızgara sardalya, soğan, roka, limon", allergen: "Balık" },
-    { name: "Hamsi Porsiyon", price: 320, cat: "porsiyon", img: "sardalya-porsiyon", desc: "Tabakta tava hamsi, roka, soğan, limon", allergen: "Balık" },
-    { name: "Mezgit Porsiyon", price: 420, cat: "porsiyon", img: "mezgit-porsiyon", desc: "Tabakta mezgit tava, roka, kırmızı soğan, limon", allergen: "Balık" },
-    { name: "Kalamar Porsiyon", price: 500, cat: "porsiyon", img: "kalamar-porsiyon", desc: "Tabakta kalamar tava, tarator sos, roka, limon", allergen: "Yumuşakça" },
-    { name: "Midye Porsiyon", price: 340, cat: "porsiyon", img: "midye-porsiyon", desc: "Tabakta midye tava, tarator sos, yeşillik, limon", allergen: "Yumuşakça" },
+    { name: "Sardalya Ekmek", price: 170, cat: "ekmek", img: "sardalya-ekmek", desc: "Izgara sardalya, taze soğan, yeşillik, limon", allergen: "Balık" },
+    { name: "Hamsi Ekmek", price: 170, cat: "ekmek", img: "hamsi-ekmek", desc: "Hamsi tava, yeşillik, taze soğan, limon", allergen: "Balık" },
+    { name: "Mezgit Ekmek", price: 240, cat: "ekmek", img: "mezgit-ekmek", desc: "Mezgit fileto, yeşillik, limon", allergen: "Balık" },
+    { name: "Kalamar Ekmek", price: 260, cat: "ekmek", img: "kalamar-ekmek", desc: "Kalamar tava, tarator sosu, yeşillik", allergen: "Yumuşakça" },
+    { name: "Midye Ekmek", price: 200, cat: "ekmek", img: "midye-ekmek", desc: "Midye tava, tarator sosu, ekmek", allergen: "Yumuşakça" },
+    { name: "Sardalya Porsiyon", price: 320, cat: "porsiyon", img: "sardalya-porsiyon", desc: "ızgara sardalya, soğan, roka, limon", allergen: "Balık" },
+    { name: "Hamsi Porsiyon", price: 320, cat: "porsiyon", desc: "Hamsi tava, roka, soğan, limon", allergen: "Balık" },
+    { name: "Mezgit Porsiyon", price: 420, cat: "porsiyon", img: "mezgit-porsiyon", desc: "mezgit tava, roka, kırmızı soğan, limon", allergen: "Balık" },
+    { name: "Kalamar Porsiyon", price: 500, cat: "porsiyon", img: "kalamar-porsiyon", desc: "kalamar tava, tarator sosu, roka, limon", allergen: "Yumuşakça" },
+    { name: "Midye Porsiyon", price: 340, cat: "porsiyon", img: "midye-porsiyon", desc: "midye tava, tarator sosu, yeşillik, limon", allergen: "Yumuşakça" },
     { name: "Çipura", price: 550, cat: "balik", img: "cipura", desc: "Izgara bütün çipura, yeşillik, limon", allergen: "Balık" },
     { name: "Levrek", price: 600, cat: "balik", img: "levrek", desc: "Izgara bütün levrek, yeşillik, limon", allergen: "Balık" },
     { name: "Salata", price: 170, cat: "salata", img: "salata", desc: "Mevsim yeşillikleri, domates, soğan, zeytinyağı ve limon", allergen: "" }
@@ -65,15 +65,6 @@
     toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
   }
 
-  /* Live Counter Status */
-  const liveStatusEl = $("live-status");
-  if (liveStatusEl) {
-    const h = new Date().getHours();
-    liveStatusEl.textContent = (h >= 11 && h < 23)
-      ? "Tezgâh açık · Günlük taze balık"
-      : "Her gün 11:00 - 23:00 · Ege balık ekmek";
-  }
-
   /* Masa Listem (Counter Ticket) */
   let tray = store.read("tray", {});
   let trayPrefs = store.read("prefs", []);
@@ -95,13 +86,22 @@
     document.querySelectorAll("[data-tray-count]").forEach(b => {
       b.dataset.count = String(count);
       b.textContent = count > 0 ? String(count) : "";
+      b.closest("button")?.setAttribute("aria-label", count > 0 ? "Masa listem, " + count + " ürün" : "Masa listem");
     });
     const bar = $("tray-float");
     if (bar) {
       $("tray-float-text").textContent = count + " ürün";
-      $("tray-float-total").textContent = fmtPlain(total);
+      const price = fmtPlain(total);
+      $("tray-float-total").textContent = price;
+      bar.setAttribute("aria-label", "Masa listem, " + count + " ürün, toplam " + price);
       bar.classList.toggle("show", count > 0);
       document.body.classList.toggle("has-tray", count > 0);
+    }
+    const heroPrice = $("hero-sandwich-price");
+    if (heroPrice) {
+      const prices = products.filter(p => p.cat === "ekmek" && p.available !== false).map(p => p.price);
+      heroPrice.parentElement.hidden = prices.length === 0;
+      if (prices.length) heroPrice.textContent = fmtPlain(Math.min(...prices));
     }
     if ($("counter-list")) renderCounterIndex();
     if ($("menu-groups")) renderMenuPage();
@@ -109,13 +109,14 @@
   }
 
   function addToTray(index) {
-    if (products[index]?.available === false) return;
+    if (!products[index] || products[index].available === false) return;
     tray[index] = (tray[index] || 0) + 1;
     saveTray();
     toast(products[index].name + " masa listene eklendi");
   }
 
   function updateTrayQty(index, delta) {
+    if (delta > 0 && products[index]?.available === false) return;
     const next = (tray[index] || 0) + delta;
     if (next <= 0) delete tray[index];
     else tray[index] = next;
@@ -123,77 +124,48 @@
   }
 
   function actionControlMarkup(p, index) {
-    if (p.available === false) return `<span style="font-size:12.5px;font-weight:800;color:var(--accent)">Tükendi</span>`;
+    if (p.available === false) return `<span class="stock-label">Tükendi</span>`;
     const qty = tray[index] || 0;
     if (qty > 0) {
-      return `<div class="card-stepper" aria-label="${p.name} adedi">
+      return `<div class="card-stepper" role="group" aria-label="${p.name} adedi">
         <button type="button" data-dec="${index}" aria-label="${p.name} azalt">−</button>
         <span>${qty}</span>
         <button type="button" data-add="${index}" aria-label="${p.name} artır">+</button>
       </div>`;
     }
-    return `<button class="add-btn" type="button" data-add="${index}" aria-label="${p.name} ekle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`;
+    return `<button class="add-btn" type="button" data-add="${index}" aria-label="${p.name} masa listesine ekle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`;
   }
 
   /* HOME: Signature Interactive Enamel Counter Index + Sticky Plate Preview */
   let homeTab = "featured";
   let previewIdx = 0;
-  const featuredIndices = [0, 1, 3, 4, 10, 11, 12];
+  const featuredIndices = [0, 1, 3, 5, 10];
   const homeTabList = [
-    { id: "featured", label: "Tezgâh seçkisi" },
-    { id: "ekmek", label: "Ekmek arası" },
-    { id: "porsiyon", label: "Porsiyonlar" },
-    { id: "balik", label: "Izgara balıklar" }
+    { id: "featured", label: "Öne çıkanlar" },
+    ...categories.map(category => category.id === "balik" ? { ...category, label: "Izgara" } : category)
   ];
 
   function updatePlatePreview(index) {
     const stage = $("plate-stage");
     if (!stage || !products[index]) return;
-    const changed = previewIdx !== index;
     previewIdx = index;
     const p = products[index];
     const imgEl = $("plate-img");
-    if (changed && imgEl) {
-      imgEl.classList.add("is-swapping");
-      setTimeout(() => {
-        imgEl.src = images[p.img];
-        imgEl.alt = p.name;
-        imgEl.classList.remove("is-swapping");
-      }, 90);
-    } else if (imgEl) {
-      imgEl.src = images[p.img];
+    const photo = images[p.img];
+    $("plate-photo").hidden = !photo;
+    if (photo) {
+      imgEl.src = photo;
       imgEl.alt = p.name;
-    }
-    const photoBtn = $("plate-photo-btn");
-    if (photoBtn) {
-      photoBtn.dataset.item = String(index);
-      photoBtn.setAttribute("aria-label", p.name + " afişini aç");
     }
     $("plate-name").textContent = p.name;
     $("plate-price").textContent = fmtPlain(p.price);
     $("plate-note").textContent = p.desc;
     $("plate-detail-btn").dataset.item = String(index);
-    $("plate-add-btn").dataset.add = String(index);
+    const add = $("plate-add-btn");
+    add.dataset.add = String(index);
+    add.disabled = p.available === false;
+    add.textContent = add.disabled ? "Tükendi" : "Masa listesine ekle";
     document.querySelectorAll(".counter-row").forEach(r => r.classList.toggle("is-preview", Number(r.dataset.rowIdx) === index));
-  }
-
-  function renderMobileStrip() {
-    const strip = $("mobile-signature-strip");
-    if (!strip) return;
-    const pick = [0, 3, 8, 7, 10, 11];
-    strip.innerHTML = pick.map(i => {
-      const p = products[i];
-      if (!p) return "";
-      return `
-        <button class="m-sig-card" type="button" data-item="${i}">
-          <span class="m-sig-img"><img src="${images[p.img]}" alt="${p.name}" width="320" height="240" loading="lazy" decoding="async"></span>
-          <span class="m-sig-meta">
-            <strong>${p.name}</strong>
-            <span>${fmtPlain(p.price)}</span>
-          </span>
-        </button>
-      `;
-    }).join("");
   }
 
   function renderHomeTabs() {
@@ -215,8 +187,7 @@
       const inTray = (tray[i] || 0) > 0;
       return `
         <li class="counter-row${inTray ? " in-tray" : ""}${i === previewIdx ? " is-preview" : ""}" data-row-idx="${i}">
-          <span class="row-thumb-sm"><img src="${images[p.img]}" alt="" width="56" height="56" loading="lazy" decoding="async"></span>
-          <button class="row-trigger" type="button" data-item="${i}">
+          <button class="row-trigger" type="button" aria-haspopup="dialog" data-item="${i}">
             <span class="row-title">${p.name}</span>
             <span class="row-desc">${p.desc}</span>
           </button>
@@ -226,7 +197,6 @@
       `;
     }).join("");
     updatePlatePreview(previewIdx);
-    renderMobileStrip();
   }
 
   if ($("home-tabs")) {
@@ -234,7 +204,7 @@
       const b = e.target.closest("[data-home-tab]");
       if (!b) return;
       homeTab = b.dataset.homeTab;
-      renderHomeTabs();
+      $("home-tabs").querySelectorAll("button").forEach(tab => tab.setAttribute("aria-pressed", String(tab === b)));
       renderCounterIndex();
     });
     renderHomeTabs();
@@ -252,19 +222,22 @@
   }
 
   /* MENU PAGE (/menu.html) */
-  let menuCat = new URLSearchParams(location.search).get("cat") || "all";
+  const requestedCategory = new URLSearchParams(location.search).get("cat");
+  let menuCat = categories.some(c => c.id === requestedCategory) ? requestedCategory : "all";
   let menuQuery = "";
   let menuSort = "default";
 
   function renderMenuFilters() {
     const el = $("menu-filters");
     if (!el) return;
-    const allBtn = `<button class="home-tab" type="button" data-menu-cat="all" aria-pressed="${menuCat === "all"}">Tümü (${products.length})</button>`;
-    const catBtns = categories.map(c => {
-      const cnt = products.filter(p => p.cat === c.id).length;
-      return `<button class="home-tab" type="button" data-menu-cat="${c.id}" aria-pressed="${menuCat === c.id}">${c.label} (${cnt})</button>`;
-    }).join("");
-    el.innerHTML = allBtn + catBtns;
+    if (!el.children.length) {
+      el.innerHTML = [{ id: "all", label: "Tümü" }, ...categories].map(c =>
+        `<button class="home-tab" type="button" data-menu-cat="${c.id}">${c.label}</button>`
+      ).join("");
+    }
+    el.querySelectorAll("button").forEach(tab => {
+      tab.setAttribute("aria-pressed", String(tab.dataset.menuCat === menuCat));
+    });
   }
 
   function renderMenuPage() {
@@ -283,45 +256,25 @@
       if (!items.length) return "";
       shown += items.length;
       return `
-        <section style="padding-block:24px 12px" aria-labelledby="cat-${c.id}">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line-strong);padding-bottom:12px;margin-bottom:24px">
-            <h2 id="cat-${c.id}" style="margin:0;font-size:clamp(22px,2.4vw,28px);font-weight:600;letter-spacing:-0.02em;color:var(--ink)">${c.label}</h2>
-            <span style="font-size:13px;font-weight:500;color:var(--muted)">${items.length} çeşit</span>
-          </div>
-          <div class="menu-grid" data-count="${items.length}">
-            ${items.map(({ p, i }, idx) => {
-              const soldOut = p.available === false;
-              const badge = soldOut ? `<span class="dish-badge" aria-hidden="true">Tükendi</span>` : (p.badge ? `<span class="dish-badge${p.warm ? " warm" : ""}" aria-hidden="true">${p.badge}</span>` : "");
-              const isHeroDish = c.id === "ekmek" && idx === 0;
-              return `
-                <article class="dish-card${(tray[i] || 0) > 0 ? " in-tray" : ""}"${soldOut ? ' style="opacity:.72"' : ""}>
-                  <div class="dish-top">
-                    <button class="dish-media" type="button" data-item="${i}" aria-label="${p.name} detaylarını gör">
-                      <img src="${images[p.img]}" alt="${p.name}" width="640" height="640" loading="${isHeroDish ? "eager" : "lazy"}"${isHeroDish ? ' fetchpriority="high"' : ""} decoding="async">
-                    </button>
-                    ${badge}
-                  </div>
-                  <div class="dish-body">
-                    <span class="dish-cat">${c.label}</span>
-                    <h3 class="dish-title">${p.name}</h3>
-                    <p class="dish-desc">${p.desc}</p>
-                    <div class="dish-foot">
-                      <span class="row-price">${fmt(p.price)}</span>
-                      <div style="display:flex;gap:6px;align-items:center">
-                        <button class="yy-btn" style="min-height:36px;padding:0 12px;font-size:13px" type="button" data-item="${i}">Detay</button>
-                        ${actionControlMarkup(p, i)}
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              `;
-            }).join("")}
-          </div>
+        <section class="menu-section" aria-labelledby="cat-${c.id}">
+          <h2 id="cat-${c.id}">${c.label}</h2>
+          <ul class="menu-list">
+            ${items.map(({ p, i }) => `
+              <li class="menu-entry${tray[i] > 0 ? " in-tray" : ""}">
+                <button class="row-trigger" type="button" aria-haspopup="dialog" data-item="${i}">
+                  <span class="row-title">${p.name}</span>
+                  <span class="row-desc">${p.desc}</span>
+                </button>
+                <strong class="row-price">${fmt(p.price)}</strong>
+                ${actionControlMarkup(p, i)}
+              </li>
+            `).join("")}
+          </ul>
         </section>
       `;
     }).join("");
 
-    if ($("menu-count")) $("menu-count").textContent = shown + " lezzet";
+    if ($("menu-count")) $("menu-count").textContent = shown + " ürün";
     if ($("menu-empty")) $("menu-empty").hidden = shown !== 0;
   }
 
@@ -343,7 +296,7 @@
   $("menu-sort")?.addEventListener("change", e => { menuSort = e.target.value; renderMenuPage(); });
   $("menu-reset")?.addEventListener("click", () => {
     menuCat = "all"; menuQuery = ""; menuSort = "default";
-    if ($("menu-search")) $("menu-search").value = "";
+    if ($("menu-search")) { $("menu-search").value = ""; $("menu-search").focus(); }
     if ($("menu-sort")) $("menu-sort").value = "default";
     renderMenuFilters();
     renderMenuPage();
@@ -359,7 +312,7 @@
     if (p?.available === false) { btn.disabled = true; btn.textContent = "Tükendi"; return; }
     btn.disabled = false;
     const qty = tray[currentDetailIndex] || 0;
-    btn.textContent = qty > 0 ? `Listede: ${qty} adet (+1 ekle)` : "+ Masa listesine ekle";
+    btn.textContent = qty > 0 ? `Listeye ekle (${qty} adet listede)` : "Masa listesine ekle";
   }
 
   function openDetail(index, triggerEl) {
@@ -372,35 +325,26 @@
     if ($("detail-subtitle")) $("detail-subtitle").textContent = p.desc;
     $("detail-category").textContent = categories.find(c => c.id === p.cat)?.label || "";
     $("detail-price").innerHTML = fmt(p.price);
-    $("detail-img").src = images[p.img];
-    $("detail-img").alt = p.name;
-    const more = dlg.querySelector(".poster-more");
-    if (more) more.open = false;
-    const facts = $("yy-product-facts");
-    facts.children[1].textContent = p.cat === "ekmek"
-      ? p.desc + ". Sos, garnitür ve ekmek türü için ekibe danışın."
-      : p.desc + ". Garnitür, sos ve hazırlama biçimi için ekibe danışın.";
-    const known = [p.allergen, p.cat === "ekmek" ? "Ekmek (glüten içerebilir)" : ""].filter(Boolean);
-    facts.children[3].textContent = [...known, "Tam alerjen bilgisi için ekibe danışın."].join(" · ");
+    const photo = images[p.img];
+    $("detail-media").hidden = !photo;
+    $("detail-img").alt = photo ? p.name : "";
+    if (photo) $("detail-img").src = photo;
+    else $("detail-img").removeAttribute("src");
 
+    const known = [p.allergen, p.cat === "ekmek" ? "Ekmek (glüten içerebilir)" : ""].filter(Boolean);
+    $("detail-allergens").textContent = [...known, "Diğer alerjenler için ekibe danış."].join(" · ");
     const pairIdx = p.cat === "salata" ? 10 : 12;
     const pair = products[pairIdx];
+    const more = $("detail-more");
     const pairBox = $("detail-pairing");
-    if (pairBox && pair && pairIdx !== index) {
-      pairBox.hidden = false;
+    more.open = false;
+    more.hidden = pair.available === false;
+    if (!more.hidden) {
       pairBox.innerHTML = `
-        <div class="detail-pairing-left">
-          <img src="${images[pair.img]}" alt="${pair.name}" width="44" height="44">
-          <div>
-            <small style="display:block;font-size:12px;font-weight:700;color:var(--cobalt)">Yanına çok yakışır</small>
-            <strong>${pair.name} · ${fmtPlain(pair.price)}</strong>
-          </div>
-        </div>
-        <button class="yy-btn" type="button" data-pair-add="${pairIdx}">+ Ekle</button>
+        <span>${pair.name} · ${fmtPlain(pair.price)}</span>
+        <button class="yy-btn" type="button">Listeye ekle</button>
       `;
-      pairBox.querySelector("[data-pair-add]").onclick = () => addToTray(pairIdx);
-    } else if (pairBox) {
-      pairBox.hidden = true;
+      pairBox.querySelector("button").onclick = () => addToTray(pairIdx);
     }
 
     syncDetailAddBtn();
@@ -413,27 +357,40 @@
     const p = products[currentDetailIndex];
     if (!p) return;
     const text = `Yiyingari’de ${p.name} (${fmtPlain(p.price)}) — ${p.desc}`;
-    const url = location.origin + "/";
+    const url = new URL("./menu.html?cat=" + p.cat, location.href).href;
     if (navigator.share) {
       try { await navigator.share({ title: p.name + " · Yiyingari", text, url }); return; }
-      catch { /* fall through to copy */ }
+      catch (error) { if (error.name === "AbortError") return; }
     }
     try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Paylaşım mesajı kopyalandı"); }
     catch { toast(text); }
   });
   $("close-detail")?.addEventListener("click", () => $("detail").close());
-  $("detail")?.addEventListener("click", e => { if (e.target === $("detail")) $("detail").close(); });
+  $("detail")?.addEventListener("click", closeOnBackdrop);
   $("detail")?.addEventListener("close", () => {
     document.body.style.overflow = "";
-    if (lastTrigger && document.contains(lastTrigger)) lastTrigger.focus({ preventScroll: true });
+    const trigger = document.contains(lastTrigger) ? lastTrigger
+      : document.querySelector(`[data-item="${currentDetailIndex}"]`);
+    trigger?.focus({ preventScroll: true });
   });
 
   /* Delegated Global Clicks for Cards, Add, Dec, Detail */
   document.addEventListener("click", e => {
-    const decBtn = e.target.closest("[data-dec]");
-    if (decBtn) { e.stopPropagation(); updateTrayQty(Number(decBtn.dataset.dec), -1); return; }
-    const addBtn = e.target.closest("[data-add]");
-    if (addBtn) { e.stopPropagation(); addToTray(Number(addBtn.dataset.add)); return; }
+    const quantityButton = e.target.closest("[data-add], [data-dec]");
+    if (quantityButton) {
+      const key = document.activeElement === quantityButton;
+      const container = quantityButton.closest(".counter-list, .menu-list")?.className;
+      const decrease = quantityButton.hasAttribute("data-dec");
+      const index = Number(decrease ? quantityButton.dataset.dec : quantityButton.dataset.add);
+      if (decrease) updateTrayQty(index, -1);
+      else addToTray(index);
+      if (key && container && !document.contains(quantityButton)) {
+        const group = document.querySelector(`.${container} [data-item="${index}"]`)?.parentElement;
+        (group?.querySelector(decrease ? "[data-dec], [data-add]" : "[data-add]") ||
+          group?.querySelector("[data-item]"))?.focus({ preventScroll: true });
+      }
+      return;
+    }
     const itemBtn = e.target.closest("[data-item]");
     if (itemBtn) { openDetail(Number(itemBtn.dataset.item), itemBtn); }
   });
@@ -450,40 +407,194 @@
     $("yy-title").textContent = title;
     content.innerHTML = markup;
     if (!dialog.open) {
+      dialog.scrollTop = 0;
       dialog.showModal();
       document.body.style.overflow = "hidden";
     }
   }
-  dialog?.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+  function closeOnBackdrop(event) {
+    const box = event.currentTarget;
+    if (event.target !== box) return;
+    const { top, right, bottom, left } = box.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) box.close();
+  }
+  dialog?.addEventListener("click", closeOnBackdrop);
   dialog?.addEventListener("close", () => { document.body.style.overflow = ""; cleanup(); cleanup = () => {}; });
+
+  /* Masa & Sipariş */
+  const TABLE_COUNT = 100;
+  const TABLE_TTL = 6 * 3600000;
+  const statusLabels = {
+    yeni: "Alındı, sırada",
+    hazirlaniyor: "Hazırlanıyor",
+    serviste: "Masana geldi",
+    kapandi: "Hesap kapandı",
+    iptal: "İptal edildi"
+  };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function getTable() {
+    const saved = store.read("table", null);
+    if (saved && saved.n >= 1 && saved.n <= TABLE_COUNT && saved.ts + TABLE_TTL > Date.now()) return saved.n;
+    return null;
+  }
+  function setTable(n) {
+    n = Number(n);
+    if (Number.isInteger(n) && n >= 1 && n <= TABLE_COUNT) { store.write("table", { n, ts: Date.now() }); return n; }
+    store.write("table", null);
+    return null;
+  }
+  // Masadaki QR kod: .../menu.html?masa=12
+  (() => {
+    const q = new URLSearchParams(location.search).get("masa");
+    if (q && setTable(q)) {
+      const url = new URL(location.href);
+      url.searchParams.delete("masa");
+      history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+  })();
+
+  let myOrders = store.read("orders", []).filter(o => o && o.id && o.token && o.created + day > Date.now());
+  let orderOutbox = false;
+  function saveMyOrders() { store.write("orders", myOrders.map(({ id, token, no, created }) => ({ id, token, no, created }))); }
+
+  async function refreshMyOrders() {
+    await Promise.all(myOrders.map(async o => {
+      try {
+        const res = await api("/api/orders/" + o.id, { headers: { Authorization: "Bearer " + o.token } });
+        Object.assign(o, { status: res.status, items: res.items, total: res.total, table: res.table });
+      } catch (err) {
+        if (/bulunamadı/i.test(err.message)) o.gone = true;
+      }
+    }));
+    myOrders = myOrders.filter(o => !o.gone);
+    saveMyOrders();
+  }
+
+  function myOrdersMarkup() {
+    const list = myOrders.filter(o => o.status).slice().reverse();
+    if (!list.length) return "";
+    return `
+      <div class="order-box">
+        <span class="pref-title">Siparişlerim</span>
+        ${list.map(o => `
+          <div class="order-row" data-status="${esc(o.status)}">
+            <div>
+              <strong>#${o.no} · Masa ${o.table}</strong>
+              <div class="tray-line-price">${(o.items || []).map(x => `${x.qty}× ${esc(x.name)}`).join(", ")} · ${fmtPlain(o.total || 0)}</div>
+            </div>
+            <div class="order-status">
+              <span class="order-pill">${statusLabels[o.status] || o.status}</span>
+              ${o.status === "yeni" ? `<button type="button" class="order-cancel" data-cancel-order="${o.id}">İptal</button>` : ""}
+            </div>
+          </div>`).join("")}
+      </div>`;
+  }
+
+  function tableMarkup(table) {
+    if (table) {
+      return `
+        <div class="table-box">
+          <span><span class="pref-title">Masan</span> <strong class="table-no">${table}</strong></span>
+          <button type="button" class="order-cancel" id="table-change">Değiştir</button>
+        </div>`;
+    }
+    return `
+      <label class="table-box">
+        <span class="pref-title">Masa numaran</span>
+        <select id="table-select" class="sort-select" aria-label="Masa numarası">
+          <option value="">Seç</option>
+          ${Array.from({ length: TABLE_COUNT }, (_, i) => `<option value="${i + 1}">Masa ${i + 1}</option>`).join("")}
+        </select>
+      </label>`;
+  }
+
+  function callButtonsMarkup(table) {
+    if (!table) return "";
+    return `
+      <div class="call-box">
+        <button class="yy-btn" type="button" data-call="garson">Garson çağır</button>
+        <button class="yy-btn" type="button" data-call="hesap">Hesabı iste</button>
+      </div>`;
+  }
 
   /* Masa Listem Modal */
   function openTrayModal() {
+    async function poll() {
+      if (!dialog?.open || $("yy-title")?.textContent !== "Masa listem") return;
+      if (myOrders.length) {
+        const statuses = () => JSON.stringify(myOrders.map(o => o.status));
+        const before = statuses();
+        await refreshMyOrders();
+        if (statuses() !== before && dialog.open && $("yy-title")?.textContent === "Masa listem") {
+          const box = content.querySelector(".order-box");
+          if (box) { box.outerHTML = myOrdersMarkup(); bindOrderButtons(); }
+          else renderTray();
+        }
+      }
+      trayPollTimer = setTimeout(poll, 8000);
+    }
+
+    function bindOrderButtons() {
+      content.querySelectorAll("[data-cancel-order]").forEach(b => b.onclick = async () => {
+        const o = myOrders.find(x => x.id === b.dataset.cancelOrder);
+        if (!o) return;
+        b.disabled = true;
+        try {
+          const res = await api("/api/orders/" + o.id, { method: "DELETE", headers: { Authorization: "Bearer " + o.token } });
+          o.status = res.status;
+          saveMyOrders();
+          toast("Sipariş iptal edildi");
+        } catch (err) { toast(err.message); }
+        renderTray();
+      });
+      content.querySelectorAll("[data-call]").forEach(b => b.onclick = async () => {
+        const table = getTable();
+        if (!table) return;
+        b.disabled = true;
+        try {
+          await post(`/api/tables/${table}/call`, { type: b.dataset.call });
+          toast(b.dataset.call === "hesap" ? "Hesap isteğin iletildi" : "Garson masana geliyor");
+        } catch (err) { toast(err.message); b.disabled = false; }
+      });
+      const change = content.querySelector("#table-change");
+      if (change) change.onclick = () => { setTable(null); renderTray(); content.querySelector("#table-select")?.focus(); };
+      const select = content.querySelector("#table-select");
+      if (select) select.onchange = () => { if (setTable(select.value)) renderTray(); };
+    }
+
     function renderTray() {
+      const savedFocus = dialog?.contains(document.activeElement)
+        ? document.activeElement
+        : null;
       const entries = Object.entries(tray).map(([idx, qty]) => ({ index: Number(idx), qty, p: products[Number(idx)] })).filter(x => x.p);
+      const table = getTable();
       if (!entries.length) {
         showDialog("Masa listem", `
-          <p>Masa listen henüz boş. Menüdeki <strong>+</strong> düğmelerine dokunarak sipariş listeni oluşturabilir ve toplam tutarı görebilirsin.</p>
+          <p>${myOrders.length ? "Bir şey daha istersen menüden ekleyip yeni sipariş gönderebilirsin." : "Masa listen boş. Menüde bir yemeğin yanındaki <strong>+</strong> ile başlayabilirsin."}</p>
+          ${myOrdersMarkup()}
+          ${callButtonsMarkup(table)}
           <a class="yy-btn yy-primary" href="./menu.html">Menüye git</a>
         `);
+        bindOrderButtons();
         return;
       }
       const total = entries.reduce((sum, x) => sum + x.p.price * x.qty, 0);
-      const perPerson = Math.ceil(total / splitPeople);
+      const perPerson = Number((total / splitPeople).toFixed(2));
       showDialog("Masa listem", `
-        <p style="margin-top:0;color:var(--muted);font-size:14px">Seçimlerini hazırlayıp kasada veya ekibe gösterebilirsin.</p>
+        ${tableMarkup(table)}
         <div class="tray-list">
           ${entries.map(({ index, qty, p }) => `
             <div class="tray-row">
-              <img src="${images[p.img]}" alt="${p.name}" width="48" height="48">
               <div>
                 <strong>${p.name}</strong>
-                <div style="font-size:13px;color:var(--muted)">${fmtPlain(p.price)} × ${qty} = <strong>${fmtPlain(p.price * qty)}</strong></div>
+                ${p.available === false ? '<span class="stock-label">Tükendi</span>' : ""}
+                <div class="tray-line-price">${fmtPlain(p.price)} × ${qty} = <strong>${fmtPlain(p.price * qty)}</strong></div>
               </div>
               <div class="tray-qty">
                 <button type="button" data-tray-dec="${index}" aria-label="${p.name} azalt">−</button>
                 <span>${qty}</span>
-                <button type="button" data-tray-inc="${index}" aria-label="${p.name} artır">+</button>
+                <button type="button" ${p.available === false ? "disabled" : ""} data-tray-inc="${index}" aria-label="${p.name} artır">+</button>
               </div>
             </div>
           `).join("")}
@@ -494,22 +605,70 @@
             ${prefOptions.map(opt => `<button class="pref-chip" type="button" data-pref="${opt}" aria-pressed="${trayPrefs.includes(opt)}">${opt}</button>`).join("")}
           </div>
         </div>
-        <div class="tray-total"><span>Tahmini toplam</span><span>${fmtPlain(total)}</span></div>
+        <div class="tray-total" aria-live="polite"><span>Tahmini toplam</span><span>${fmtPlain(total)}</span></div>
         <div class="split-box">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <span style="font-size:13px;font-weight:700">Kişi başı böl</span>
+            <span style="font-size:13px;font-weight:700">Hesabı böl</span>
             <div class="split-pills">
               ${[1, 2, 3, 4].map(n => `<button class="split-pill" type="button" data-split="${n}" aria-pressed="${splitPeople === n}">${n}</button>`).join("")}
             </div>
           </div>
           <span style="font-size:14px;font-weight:800">${splitPeople > 1 ? `Kişi başı ${fmtPlain(perPerson)}` : "Tek hesap"}</span>
         </div>
-        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-          <button class="yy-btn yy-primary" type="button" id="tray-copy">Listeyi kopyala</button>
+        <label class="order-note">
+          <span class="pref-title">Mutfağa not</span>
+          <input id="order-note" type="text" maxlength="200" placeholder="Örn. biri az pişmiş olsun" value="${esc(store.read("note", ""))}">
+        </label>
+        <button class="yy-btn yy-primary order-send" type="button" id="order-send" ${table ? "" : "disabled"}>
+          ${table ? `Siparişi gönder · Masa ${table}` : "Önce masa numaranı seç"}
+        </button>
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px">
+          <button class="yy-btn" type="button" id="tray-copy">Listeyi kopyala</button>
           <button class="yy-btn" type="button" id="tray-clear">Listeyi temizle</button>
         </div>
-        <p style="margin:10px 0 0;color:var(--muted);font-size:12.5px">Sipariş ve ödeme işletmede yapılır.</p>
+        ${myOrdersMarkup()}
+        ${callButtonsMarkup(table)}
+        <p class="dialog-note tray-payment">Ödeme masada ya da kasada yapılır.</p>
       `);
+      bindOrderButtons();
+      const noteInput = content.querySelector("#order-note");
+      noteInput.oninput = () => store.write("note", noteInput.value);
+      content.querySelector("#order-send").onclick = async () => {
+        const btn = content.querySelector("#order-send");
+        const tableNo = getTable();
+        if (!tableNo || orderOutbox) return;
+        orderOutbox = true;
+        btn.disabled = true;
+        btn.textContent = "Gönderiliyor...";
+        try {
+          const res = await post("/api/orders", {
+            table: tableNo,
+            items: entries.map(({ index, qty }) => ({ id: index, qty })),
+            prefs: trayPrefs,
+            note: noteInput.value
+          });
+          myOrders.push({ id: res.id, token: res.token, no: res.no, created: res.created, status: res.status, items: res.items, total: res.total, table: res.table });
+          saveMyOrders();
+          tray = {}; trayPrefs = []; splitPeople = 1;
+          store.write("prefs", []); store.write("note", "");
+          saveTray();
+          toast(`Siparişin mutfakta! (#${res.no})`);
+        } catch (err) {
+          toast(err.message);
+          syncLivePrices();
+        } finally {
+          orderOutbox = false;
+          renderTray();
+        }
+      };
+      if (savedFocus) {
+        const attribute = ["data-tray-inc", "data-tray-dec", "data-pref", "data-split", "id"].find(name => savedFocus.hasAttribute(name));
+        if (attribute) {
+          const value = CSS.escape(savedFocus.getAttribute(attribute));
+          const target = content.querySelector(`[${attribute}="${value}"]:not(:disabled)`);
+          (target || content.querySelector("[data-tray-dec]") || dialog.querySelector("header button"))?.focus();
+        }
+      }
       content.querySelectorAll("[data-tray-inc]").forEach(b => b.onclick = () => { updateTrayQty(Number(b.dataset.trayInc), 1); renderTray(); });
       content.querySelectorAll("[data-tray-dec]").forEach(b => b.onclick = () => { updateTrayQty(Number(b.dataset.trayDec), -1); renderTray(); });
       content.querySelectorAll("[data-split]").forEach(b => b.onclick = () => { splitPeople = Number(b.dataset.split); renderTray(); });
@@ -529,55 +688,57 @@
       };
     }
     renderTray();
+    clearTimeout(trayPollTimer);
+    trayPollTimer = setTimeout(poll, 0);
   }
+  let trayPollTimer;
   document.querySelectorAll("[data-open-tray]").forEach(b => b.addEventListener("click", openTrayModal));
 
-  /* Mood-Based Ne Yesem? */
+  /* Menü önerileri */
   const combos = [
-    { mood: "Çıtır ve hızlı", title: "Klasik sahil ikilisi", items: [0, 12], note: "Sıcacık Sardalya Ekmek ve yanında mevsim salatası." },
-    { mood: "Sokak lezzeti", title: "Çıtır deniz keyfi", items: [3, 4], note: "Kalamar Ekmek ve Midye Ekmek ile doyurucu sokak ikilisi." },
-    { mood: "Izgara ziyafet", title: "Akşam masası ziyafeti", items: [10, 12], note: "Izgara bütün Çipura ve bol yeşillikli salata." },
-    { mood: "Paylaşmalık", title: "Paylaşmalık masa", items: [5, 8, 12], note: "Sardalya Porsiyon, Kalamar Porsiyon ve Salata (2-3 kişilik)." }
+    { label: "Ekmek arası", items: [0, 12] },
+    { label: "Kalamar ve midye", items: [3, 4] },
+    { label: "Izgara", items: [10, 12] },
+    { label: "Paylaşmalık", items: [5, 8, 12] }
   ];
-  let activeComboIdx = 0;
-  function openSuggestModal(forcedIdx) {
-    activeComboIdx = typeof forcedIdx === "number" ? forcedIdx : (activeComboIdx + 1) % combos.length;
-    const combo = combos[activeComboIdx];
-    const total = combo.items.reduce((s, i) => s + products[i].price, 0);
+
+  function openSuggestModal(index = 0) {
+    const combo = combos[index];
+    const available = combo.items.every(i => products[i].available !== false);
+    const total = combo.items.reduce((sum, i) => sum + products[i].price, 0);
     showDialog("Ne yesem?", `
-      <div class="pref-chips" style="margin-bottom:14px">
-        ${combos.map((c, idx) => `<button class="pref-chip" type="button" data-combo-idx="${idx}" aria-pressed="${idx === activeComboIdx}">${c.mood}</button>`).join("")}
+      <div class="pref-chips suggest-tabs">
+        ${combos.map(({ label }, idx) => `<button class="pref-chip" type="button" data-combo-idx="${idx}" aria-pressed="${idx === index}">${label}</button>`).join("")}
       </div>
-      <div style="padding:16px;border-radius:10px;background:var(--surface);border:1.5px solid var(--line-strong);margin-bottom:14px">
-        <strong style="font-size:20px;display:block;margin-bottom:4px">${combo.title}</strong>
-        <p style="margin:0 0 12px;font-size:14px;color:var(--muted)">${combo.note}</p>
-        <div class="tray-list" style="margin-bottom:10px">
-          ${combo.items.map(i => {
-            const p = products[i];
-            return `<div class="tray-row"><img src="${images[p.img]}" alt="${p.name}" width="48" height="48"><div><strong>${p.name}</strong><div style="font-size:13px;color:var(--muted)">${fmtPlain(p.price)}</div></div><span>✓</span></div>`;
-          }).join("")}
-        </div>
-        <div style="display:flex;justify-content:space-between;font-weight:800;font-size:16px">
-          <span>Kombo toplamı</span><span style="color:var(--accent)">${fmtPlain(total)}</span>
-        </div>
-      </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="yy-btn yy-primary" type="button" id="suggest-add" style="flex:1">Komboyu listeye ekle</button>
-        <button class="yy-btn" type="button" id="suggest-next">Başka öner</button>
-      </div>
+      <ul class="suggest-list">
+        ${combo.items.map(i => `
+          <li><span>${products[i].name}</span>
+          <span>${products[i].available === false ? "Tükendi" : fmtPlain(products[i].price)}</span></li>
+        `).join("")}
+      </ul>
+      ${available ? `<div class="tray-total"><span>Toplam</span><span>${fmtPlain(total)}</span></div>` : ""}
+      <button class="yy-btn yy-primary" type="button" id="suggest-add" ${available ? "" : "disabled"}>Masa listesine ekle</button>
     `);
-    content.querySelectorAll("[data-combo-idx]").forEach(b => b.onclick = () => openSuggestModal(Number(b.dataset.comboIdx)));
+    content.querySelectorAll("[data-combo-idx]").forEach(button => {
+      button.onclick = () => {
+        const selected = Number(button.dataset.comboIdx);
+        openSuggestModal(selected);
+        content.querySelector(`[data-combo-idx="${selected}"]`)?.focus();
+      };
+    });
     content.querySelector("#suggest-add").onclick = () => {
+      if (combo.items.some(i => products[i].available === false)) return;
       combo.items.forEach(i => { tray[i] = (tray[i] || 0) + 1; });
-      saveTray(); dialog.close(); toast(combo.title + " listene eklendi");
+      saveTray();
+      dialog.close();
+      toast("Öneri masa listene eklendi");
     };
-    content.querySelector("#suggest-next").onclick = () => openSuggestModal();
   }
   document.querySelectorAll("[data-open-suggest]").forEach(b => b.addEventListener("click", () => openSuggestModal()));
 
   /* Enamel Prize Wheel SVG */
   const prizeList = [0, 1, 2, 3, 4, 12].map(i => products[i].name);
-  const wheelColors = ["#ffffff", "#f4f4f2", "#eaeae6", "#dfe6ec", "#f4f4f2", "#ffffff"];
+  const wheelColors = ["#f2dfc5", "#d6e6e4", "#f2f0e6", "#c9dce0", "#f4e3ce", "#e1e9e3"];
   function buildWheelSVG() {
     const cx = 150, cy = 150, r = 142;
     const slices = prizeList.map((label, i) => {
@@ -626,19 +787,80 @@
   async function readPhoto(file) {
     if (!file || file.size > 15 * 1024 * 1024) throw new Error("En fazla 15 MB boyutunda bir fotoğraf seçin.");
     const url = URL.createObjectURL(file);
-    try { const img = new Image(); img.src = url; await img.decode(); return imageData(img); }
-    finally { URL.revokeObjectURL(url); }
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      return imageData(img);
+    } catch {
+      throw new Error("Fotoğraf açılamadı. Başka bir fotoğraf seç.");
+    } finally {
+      URL.revokeObjectURL(url);
+    }
   }
 
-  /* Actions: Wheel, Games, Fortune, Story */
+  function bindPhotoForm(form, submitPhoto) {
+    const input = form.querySelector('input[type="file"]');
+    const preview = form.querySelector("img");
+    const filename = form.querySelector(".file-name");
+    const button = form.querySelector('[type="submit"]');
+    const status = form.querySelector('[role="status"]');
+    let photo = null;
+    let selection = 0;
+
+    const report = (message, state = "") => {
+      status.classList.remove("ok", "err");
+      if (state) status.classList.add(state);
+      status.textContent = message;
+    };
+
+    input.onchange = async () => {
+      const current = ++selection;
+      const file = input.files[0];
+      photo = null;
+      preview.hidden = true;
+      preview.removeAttribute("src");
+      filename.textContent = "";
+      button.disabled = true;
+      report("");
+      if (!file) return;
+      try {
+        const data = await readPhoto(file);
+        if (current !== selection) return;
+        photo = data;
+        filename.textContent = file.name;
+        preview.src = photo;
+        preview.hidden = false;
+        button.disabled = false;
+      } catch (error) {
+        if (current === selection) report(error.message || "Fotoğraf açılamadı.", "err");
+      }
+    };
+
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (!photo || button.disabled) return;
+      button.disabled = input.disabled = true;
+      try {
+        await submitPhoto(photo, report);
+      } catch (error) {
+        report(error.message || "İşlem tamamlanamadı.", "err");
+      } finally {
+        input.disabled = false;
+        button.disabled = !photo;
+      }
+    };
+  }
+
+  /* Bekleme araçları */
   const actions = {
     wheel() {
       showDialog("Ödül çarkı", `
-        <p style="margin-top:0;font-size:14px;color:var(--muted)">Bu tarayıcıda 24 saatte bir çevirebilirsin. Sonucunu ekibimize göster.</p>
+        <p class="dialog-note">24 saatte bir çevirebilirsin. Sonucu ekibe göster.</p>
         <div class="yy-wheel-wrap"><div class="yy-wheel-pointer" aria-hidden="true"></div><div class="yy-disk">${buildWheelSVG()}</div></div>
-        <ul class="yy-prizes">${prizeList.map((n, i) => `<li>${i + 1}. ${n}</li>`).join("")}</ul>
         <button class="yy-btn yy-primary" type="button" id="yy-spin-btn" style="width:100%">Çarkı çevir</button>
         <p class="yy-status" role="status" style="text-align:center"></p>
+        <details class="wheel-prize-details"><summary>Ödüller</summary><ul class="yy-prizes">${prizeList.map(n => `<li>${n}</li>`).join("")}</ul></details>
       `);
       const disk = content.querySelector(".yy-disk"), status = content.querySelector("[role=status]"), btn = content.querySelector("#yy-spin-btn");
       let timer; cleanup = () => clearTimeout(timer);
@@ -668,23 +890,42 @@
       };
     },
     games() {
-      showDialog("Beklerken oyna", `
+      showDialog("Mini oyunlar", `
         <div style="display:flex;gap:8px;margin-bottom:12px">
           <button class="yy-btn" type="button" id="yy-fishing" aria-pressed="true">Balık tutma</button>
-          <button class="yy-btn" type="button" id="yy-memory" aria-pressed="false">Deniz eşleştirme</button>
+          <button class="yy-btn" type="button" id="yy-memory" aria-pressed="false">Eşleştirme</button>
         </div>
         <div id="yy-game"></div>
       `);
       const game = content.querySelector("#yy-game"), fishTab = content.querySelector("#yy-fishing"), memTab = content.querySelector("#yy-memory");
       let gc = () => {}; cleanup = () => gc();
+      const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
       fishTab.onclick = () => {
         gc(); fishTab.setAttribute("aria-pressed", "true"); memTab.setAttribute("aria-pressed", "false");
         let best = store.read("fishBest", 0);
         game.innerHTML = `<div class="yy-game-bar"><span id="f-sc">Puan: 0</span><span id="f-bs">Rekor: ${best}</span></div><div class="yy-water" aria-hidden="true"><span class="yy-zone"></span><span class="yy-hook"></span><span class="yy-fish">🐟</span></div><button class="yy-btn yy-primary" type="button" id="pull-btn" style="width:100%">Oltayı çek</button><p class="yy-status" role="status" style="text-align:center"></p>`;
         const fish = game.querySelector(".yy-fish"), water = game.querySelector(".yy-water"), pullBtn = game.querySelector("#pull-btn"), scEl = game.querySelector("#f-sc"), bsEl = game.querySelector("#f-bs"), st = game.querySelector("[role=status]");
-        let pos = 0, frame, score = 0, speed = 520, cool;
-        const anim = t => { pos = (1 + Math.sin(t / speed)) / 2; fish.style.transform = `translateX(${pos * Math.max(0, water.clientWidth - fish.offsetWidth)}px) scaleX(${Math.cos(t / speed) >= 0 ? -1 : 1})`; frame = requestAnimationFrame(anim); };
-        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) frame = requestAnimationFrame(anim);
+        let pos = 0, frame, stepTimer, score = 0, speed = 520, cool;
+        function placeFish(direction = 1) {
+          const distance = Math.max(0, water.clientWidth - fish.offsetWidth);
+          fish.style.transform = `translateX(${pos * distance}px) scaleX(${direction})`;
+        }
+        if (reducedMotion) {
+          const positions = [0, .25, .5, .75, 1, .75, .5, .25];
+          let step = 0;
+          stepTimer = setInterval(() => {
+            step = (step + 1) % positions.length;
+            pos = positions[step];
+            placeFish(step < 5 ? -1 : 1);
+          }, 700);
+        } else {
+          function animate(time) {
+            pos = (1 + Math.sin(time / speed)) / 2;
+            placeFish(Math.cos(time / speed) >= 0 ? -1 : 1);
+            frame = requestAnimationFrame(animate);
+          }
+          frame = requestAnimationFrame(animate);
+        }
         pullBtn.onclick = () => {
           water.classList.add("pulling"); setTimeout(() => water.classList.remove("pulling"), 180);
           if (Math.abs(pos - 0.5) < 0.16) {
@@ -694,7 +935,7 @@
           } else { score = 0; speed = 520; st.className = "yy-status err"; st.textContent = "Balık kaçtı, tekrar dene"; }
           scEl.textContent = "Puan: " + score; pullBtn.disabled = true; cool = setTimeout(() => { pullBtn.disabled = false; }, 450);
         };
-        gc = () => { cancelAnimationFrame(frame); clearTimeout(cool); };
+        gc = () => { cancelAnimationFrame(frame); clearInterval(stepTimer); clearTimeout(cool); };
       };
       memTab.onclick = () => {
         gc(); fishTab.setAttribute("aria-pressed", "false"); memTab.setAttribute("aria-pressed", "true");
@@ -732,64 +973,55 @@
         }
         startMem();
       };
-      fishTab.click();
+      (reducedMotion ? memTab : fishTab).click();
     },
     fortune() {
       showDialog("Kılçık falı", `
-        <p style="margin-top:0;font-size:14px;color:var(--muted)">Fotoğraftaki kılçık şekillerinden eğlence amaçlı yorum çıkarır. Fotoğraf yorum için OpenAI’a gönderilir.</p>
-        <form><label>Kılçık fotoğrafı<input type="file" accept="image/*" capture="environment" required></label><img hidden alt="Kılçık önizlemesi" width="720" height="720"><button class="yy-btn yy-primary" type="submit">Falımı aç</button><p class="yy-status" role="status" style="white-space:pre-line"></p></form>
+        <form>
+          <div class="file-control">
+            <input class="visually-hidden" id="fortune-photo" aria-describedby="fortune-filename" type="file" accept="image/*" required>
+            <label class="yy-btn" for="fortune-photo">Kılçık fotoğrafı seç</label>
+            <span class="file-name" id="fortune-filename" aria-live="polite"></span>
+          </div>
+          <img hidden alt="Kılçık önizlemesi" width="720" height="720">
+          <button class="yy-btn yy-primary" type="submit" disabled>Falımı aç</button>
+          <p class="yy-status fortune-reading" role="status"></p>
+        </form>
       `);
-      const form = content.querySelector("form"), fileInput = form.querySelector("input"), st = form.querySelector("[role=status]"), prev = form.querySelector("img");
-      let cached = null;
-      fileInput.onchange = async () => {
-        if (!fileInput.files.length) return;
-        try { cached = await readPhoto(fileInput.files[0]); prev.src = cached; prev.hidden = false; st.textContent = "Fotoğraf hazır"; }
-        catch (e) { cached = null; st.className = "yy-status err"; st.textContent = e.message; }
-      };
-      form.onsubmit = async e => {
-        e.preventDefault();
-        const btn = form.querySelector("button"); btn.disabled = true; st.className = "yy-status"; st.textContent = "Kılçık şekilleri inceleniyor…";
-        try {
-          const data = cached || await readPhoto(fileInput.files[0]);
-          const res = await post("/api/fortune", { image: data });
-          st.className = "yy-status ok"; st.textContent = res.reading || "Yorum alınamadı.";
-        } catch (err) { st.className = "yy-status err"; st.textContent = err.message; }
-        finally { btn.disabled = false; }
-      };
+      bindPhotoForm(content.querySelector("form"), async (image, report) => {
+        report("Fal hazırlanıyor…");
+        const data = await post("/api/fortune", { image });
+        report(data.reading || "Yorum alınamadı.", data.reading ? "ok" : "err");
+      });
     },
     story() {
-      showDialog("Hikâye paylaş", `
-        <p style="margin-top:0;font-size:14px;color:var(--muted)">Kullanıcı adın ve fotoğrafın sitede 24 saat herkese açık görünür. Yayın öncesinde içerik kontrolü için OpenAI’a gönderilir.</p>
+      showDialog("Fotoğraf paylaş", `
+        <p class="dialog-note">Fotoğrafın ve adın 24 saat bu sayfada görünür. Yayından önce içerik kontrolü için OpenAI’a gönderilir.</p>
         <form>
-          <label>Kullanıcı adı<input name="name" required maxlength="24" autocomplete="nickname" placeholder="Örn. Ege"></label>
-          <label>Fotoğraf seç<input type="file" accept="image/*" capture="environment"></label>
-          <img hidden alt="Hikâye önizlemesi" width="720" height="720">
-          <label style="display:flex;align-items:center;gap:10px;font-weight:600"><input type="checkbox" name="public" required> Hikâyemi herkese açık paylaş</label>
+          <label>Görünen ad<input name="name" required maxlength="24" autocomplete="nickname"></label>
+          <div class="file-control">
+            <input class="visually-hidden" id="story-photo" aria-describedby="story-filename" type="file" accept="image/*" required>
+            <label class="yy-btn" for="story-photo">Fotoğraf seç</label>
+            <span class="file-name" id="story-filename" aria-live="polite"></span>
+          </div>
+          <img hidden alt="Fotoğraf önizlemesi" width="720" height="720">
+          <label class="check-label"><input type="checkbox" name="public" required> Fotoğrafımı herkese açık paylaş</label>
           <button class="yy-btn yy-primary" type="submit" disabled>Paylaş</button>
           <p class="yy-status" role="status"></p>
         </form>
       `);
-      const form = content.querySelector("form"), fileInput = form.querySelector('[type="file"]'), img = form.querySelector("img"), submit = form.querySelector('[type="submit"]'), st = form.querySelector("[role=status]");
-      let photo = null;
-      fileInput.onchange = async () => {
-        if (!fileInput.files.length) return;
-        try { photo = await readPhoto(fileInput.files[0]); img.src = photo; img.hidden = false; submit.disabled = false; st.className = "yy-status ok"; st.textContent = "Fotoğraf hazır"; }
-        catch { st.className = "yy-status err"; st.textContent = "Fotoğraf açılamadı"; }
-      };
-      form.onsubmit = async e => {
-        e.preventDefault();
+      const form = content.querySelector("form");
+      bindPhotoForm(form, async (image, report) => {
         const name = form.elements.namedItem("name").value.trim();
-        if (!name || !photo) return;
-        submit.disabled = true; st.className = "yy-status"; st.textContent = "Hikâye kontrol ediliyor…";
-        try {
-          const res = await post("/api/stories", { name, image: photo, public: form.elements.namedItem("public").checked });
-          const entries = Object.entries(store.read("storyOwners", {})).filter(([, o]) => o.created + day > Date.now());
-          store.write("storyOwners", { ...Object.fromEntries(entries), [res.id]: { token: res.token, created: Date.now() } });
-          if (dialog.open) dialog.close();
-          refreshStories(); toast("Hikâyen paylaşıldı");
-        } catch (err) { st.className = "yy-status err"; st.textContent = err.message; }
-        finally { submit.disabled = false; }
-      };
+        if (!name) { report("Görünen adını yaz.", "err"); return; }
+        report("Fotoğraf kontrol ediliyor…");
+        const result = await post("/api/stories", { name, image, public: form.elements.namedItem("public").checked });
+        const entries = Object.entries(store.read("storyOwners", {})).filter(([, item]) => item.created + day > Date.now());
+        store.write("storyOwners", { ...Object.fromEntries(entries), [result.id]: { token: result.token, created: Date.now() } });
+        if (form.isConnected && dialog.open) dialog.close();
+        refreshStories();
+        toast("Fotoğrafın paylaşıldı");
+      });
     }
   };
 
@@ -812,36 +1044,31 @@
   });
 
   /* Stories Rail */
-  const houseStories = [
-    { id: "house-sardalya", name: "Sardalya taze", localSrc: "./assets/urun-5.webp", caption: "Sıcacık sardalya porsiyon, bol limon ve yeşillik." },
-    { id: "house-hamsi", name: "Hamsi ekmek", localSrc: "./assets/urun-4.webp", caption: "Altın rengi çıtır hamsi ekmek." },
-    { id: "house-midye", name: "Midye tava", localSrc: "./assets/urun-1.webp", caption: "Çıtır midye ekmek, akşam tezgâhının gözdesi." }
-  ];
   let liveStories = [];
-  let storiesDisabled = /^(localhost|127\.0\.0\.1)$/i.test(location.hostname) || location.protocol === "file:";
+
 
   async function refreshStories() {
     const row = document.querySelector(".yy-stories");
-    if (!row) return;
-    if (!storiesDisabled) {
-      try {
-        const res = await api("/api/stories");
-        liveStories = Array.isArray(res.stories) ? res.stories : [];
-      } catch { storiesDisabled = true; }
-    }
-    const visible = [...liveStories.filter(s => s.created + day > Date.now()), ...houseStories];
-    row.innerHTML = `<button class="yy-story" type="button" data-yy="story"><span class="yy-avatar" aria-hidden="true"><span class="yy-avatar-inner">+</span></span>Hikâye paylaş</button>`;
+    if (!row || location.protocol === "file:") return;
+    try {
+      const res = await api("/api/stories");
+      liveStories = Array.isArray(res.stories) ? res.stories : [];
+    } catch { /* Keep photos already loaded while the service is unavailable. */ }
+    const visible = liveStories.filter(s => s.created + day > Date.now());
+    row.replaceChildren();
+    row.hidden = !visible.length;
     visible.forEach(s => {
       const b = document.createElement("button");
-      b.type = "button"; b.className = "yy-story";
+      b.type = "button"; b.className = "yy-story"; b.setAttribute("aria-haspopup", "dialog");
       const av = document.createElement("span"); av.className = "yy-avatar";
-      const inn = document.createElement("span"); inn.className = "yy-avatar-inner";
       const im = new Image(); im.alt = ""; im.loading = "lazy";
-      im.src = s.localSrc || (apiBase + "/api/stories/" + s.id);
-      inn.append(im); av.append(inn); b.append(av, s.name);
+      im.src = apiBase + "/api/stories/" + encodeURIComponent(s.id);
+      av.append(im); b.append(av, s.name);
       b.onclick = () => {
-        showDialog(s.name, `<img alt="${s.name}" width="720" height="720"><p style="margin:12px 0 0;color:var(--muted);font-size:14px">${s.caption || "Hikâye 24 saat herkese açık görünür."}</p>`);
-        content.querySelector("img").src = im.src;
+        showDialog(s.name, '<img alt="" width="720" height="720">');
+        const photo = content.querySelector("img");
+        photo.src = im.src;
+        photo.alt = s.name + " adlı misafirin fotoğrafı";
       };
       row.append(b);
     });
@@ -867,16 +1094,17 @@
     } catch { /* Keep built-in defaults */ }
   }
 
-  /* Overlay Header Scroll State */
-  const overlayHeader = document.querySelector(".site-header--overlay");
-  if (overlayHeader) {
-    const syncHeader = () => overlayHeader.classList.toggle("is-scrolled", window.scrollY > 40);
-    window.addEventListener("scroll", syncHeader, { passive: true });
-    syncHeader();
-  }
+  window.addEventListener("pageshow", event => {
+    if (!event.persisted) return;
+    tray = store.read("tray", {});
+    trayPrefs = store.read("prefs", []);
+    saveTray();
+    if (dialog?.open && $("yy-title")?.textContent === "Masa listem") openTrayModal();
+    syncLivePrices();
+    refreshStories();
+  });
 
-  /* Init */
-  document.querySelectorAll("[data-mini-wheel]").forEach(el => { el.innerHTML = buildWheelSVG(); });
+  /* Başlangıç */
   saveTray();
   syncLivePrices();
   refreshStories();

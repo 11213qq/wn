@@ -1,9 +1,8 @@
 import { createServer } from 'node:http';
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DatabaseSync } from 'node:sqlite';
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url));
 const siteDir = existsSync(join(rootDir, 'yeni-tasarim', 'index.html'))
@@ -40,38 +39,85 @@ const defaultProducts = [
   { id: 12, name: 'Salata', cat: 'Salata', price: 170 },
 ];
 
-const directory = resolve(process.env.DATA_DIR || join(rootDir, 'data'));
-mkdirSync(directory, { recursive: true });
-const db = new DatabaseSync(resolve(directory, 'yiyingari.sqlite'));
-db.exec(`PRAGMA journal_mode = WAL;
-  CREATE TABLE IF NOT EXISTS stories (
-    id TEXT PRIMARY KEY, name TEXT NOT NULL, image BLOB NOT NULL,
-    created INTEGER NOT NULL, owner TEXT NOT NULL
-  );
-  CREATE INDEX IF NOT EXISTS stories_by_time ON stories(created);
-  CREATE TABLE IF NOT EXISTS prices (
-    id INTEGER PRIMARY KEY,
-    price INTEGER NOT NULL,
-    available INTEGER NOT NULL DEFAULT 1,
-    updated INTEGER NOT NULL
-  );
-`);
+/* Universal zero-dependency persistent JSON + file storage (works on Node 18/20/22/24+) */
+const dataDir = resolve(process.env.DATA_DIR || join(rootDir, 'data'));
+const imagesDir = join(dataDir, 'story-images');
+mkdirSync(imagesDir, { recursive: true });
+const pricesFile = join(dataDir, 'prices.json');
+const storiesFile = join(dataDir, 'stories.json');
 
-const seedPrice = db.prepare('INSERT OR IGNORE INTO prices (id, price, available, updated) VALUES (?, ?, 1, ?)');
-const nowSeed = Date.now();
-for (const p of defaultProducts) seedPrice.run(p.id, p.price, nowSeed);
+function readJsonFile(file, fallback) {
+  try {
+    if (existsSync(file)) return JSON.parse(readFileSync(file, 'utf8'));
+  } catch { /* use fallback */ }
+  return fallback;
+}
+
+function writeJsonAtomic(file, value) {
+  const tmp = file + '.tmp';
+  writeFileSync(tmp, JSON.stringify(value, null, 2), 'utf8');
+  renameSync(tmp, file);
+}
+
+const ordersFile = join(dataDir, 'orders.json');
+const TABLE_COUNT = Math.max(1, Math.min(500, Number(process.env.TABLE_COUNT) || 100));
+const ORDER_STATUSES = ['yeni', 'hazirlaniyor', 'serviste', 'kapandi', 'iptal'];
+const OPEN_STATUSES = new Set(['yeni', 'hazirlaniyor', 'serviste']);
+const PREF_OPTIONS = new Set(['Soğansız', 'Bol limon', 'Acı sos', 'Ekstra yeşillik']);
+
+let pricesMap = readJsonFile(pricesFile, {});
+let ordersState = readJsonFile(ordersFile, { seq: 0, list: [] });
+if (!ordersState || !Array.isArray(ordersState.list)) ordersState = { seq: 0, list: [] };
+let ordersVersion = Date.now();
+
+function saveOrders() {
+  ordersVersion = Date.now();
+  writeJsonAtomic(ordersFile, ordersState);
+}
+
+/* Kapanan/iptal siparişleri 3 gün sakla, sonra sil */
+function purgeOldOrders() {
+  const cutoff = Date.now() - 3 * 86400000;
+  const before = ordersState.list.length;
+  ordersState.list = ordersState.list.filter(o => OPEN_STATUSES.has(o.status) || o.updated > cutoff);
+  if (ordersState.list.length !== before) saveOrders();
+}
+purgeOldOrders();
+setInterval(purgeOldOrders, 3600000).unref();
+
+function currentProduct(id) {
+  const p = defaultProducts.find(x => x.id === id);
+  if (!p) return null;
+  const saved = pricesMap[String(id)];
+  return { ...p, price: saved ? saved.price : p.price, available: saved ? saved.available !== false : true };
+}
+
+const publicOrder = o => ({
+  id: o.id, no: o.no, table: o.table, items: o.items, prefs: o.prefs, note: o.note,
+  total: o.total, status: o.status, created: o.created, updated: o.updated,
+});
+let storiesList = readJsonFile(storiesFile, []);
+if (!Array.isArray(storiesList)) storiesList = [];
 
 const day = 86400000;
-const purge = db.prepare('DELETE FROM stories WHERE created <= ?');
-purge.run(Date.now() - day);
-setInterval(() => purge.run(Date.now() - day), 60000).unref();
-
-const listStories = db.prepare('SELECT id, name, created FROM stories WHERE created > ? ORDER BY created DESC LIMIT 100');
-const getImage = db.prepare('SELECT image FROM stories WHERE id = ? AND created > ?');
-const insertStory = db.prepare('INSERT INTO stories VALUES (?, ?, ?, ?, ?)');
-const removeStory = db.prepare('DELETE FROM stories WHERE id = ? AND owner = ?');
-const listPrices = db.prepare('SELECT id, price, available, updated FROM prices ORDER BY id ASC');
-const upsertPrice = db.prepare('INSERT INTO prices (id, price, available, updated) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET price = excluded.price, available = excluded.available, updated = excluded.updated');
+function purgeExpiredStories() {
+  const cutoff = Date.now() - day;
+  const kept = [];
+  let changed = false;
+  for (const s of storiesList) {
+    if (s.created > cutoff) kept.push(s);
+    else {
+      changed = true;
+      try { unlinkSync(join(imagesDir, s.id + '.jpg')); } catch {}
+    }
+  }
+  if (changed) {
+    storiesList = kept;
+    writeJsonAtomic(storiesFile, storiesList);
+  }
+}
+purgeExpiredStories();
+setInterval(purgeExpiredStories, 60000).unref();
 
 const hash = token => createHash('sha256').update(token).digest('hex');
 
@@ -153,7 +199,7 @@ function corsHeaders(req) {
   if (origin && ALLOWED_ORIGINS.has(origin)) {
     return {
       'Access-Control-Allow-Origin': origin,
-      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Authorization',
       Vary: 'Origin',
     };
@@ -186,7 +232,7 @@ async function readJson(req) {
   const limit = 1024 * 1024;
   const chunks = [];
   let size = 0;
-  for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+  for await (const chunk of req) {
     size += chunk.length;
     if (size > limit) {
       req.resume();
@@ -212,11 +258,11 @@ function photo(data) {
 }
 
 const limits = new Map();
-function limit(req, action) {
+function limit(req, action, globalMax = 200, ipMax = 40) {
   const hour = Math.floor(Date.now() / 3600000);
   if (hour !== limit.hour) { limits.clear(); limit.hour = hour; }
   const keys = [action, action + ':' + req.socket.remoteAddress];
-  if ((limits.get(keys[0]) || 0) >= 200 || (limits.get(keys[1]) || 0) >= 40) {
+  if ((limits.get(keys[0]) || 0) >= globalMax || (limits.get(keys[1]) || 0) >= ipMax) {
     throw new HttpError(429, 'Çok fazla istek gönderildi. Daha sonra tekrar deneyin.');
   }
   keys.forEach(key => limits.set(key, (limits.get(key) || 0) + 1));
@@ -278,16 +324,14 @@ const server = createServer({ requestTimeout: 15000 }, async (req, res) => {
 
     /* Public Prices API */
     if (req.method === 'GET' && pathname === '/api/prices') {
-      const rows = listPrices.all();
-      const map = new Map(rows.map(r => [r.id, r]));
       const items = defaultProducts.map(p => {
-        const saved = map.get(p.id);
+        const saved = pricesMap[String(p.id)];
         return {
           id: p.id,
           name: p.name,
           cat: p.cat,
           price: saved ? saved.price : p.price,
-          available: saved ? Boolean(saved.available) : true,
+          available: saved ? saved.available !== false : true,
           updated: saved ? saved.updated : 0,
         };
       });
@@ -337,31 +381,188 @@ const server = createServer({ requestTimeout: 15000 }, async (req, res) => {
       for (const entry of data.items) {
         const id = Number(entry.id);
         const price = Math.round(Number(entry.price));
-        const available = entry.available === false ? 0 : 1;
+        const available = entry.available !== false;
         if (!validIds.has(id) || !Number.isFinite(price) || price < 10 || price > 50000) {
           throw new HttpError(400, `Geçersiz fiyat değeri (ürün #${id}). 10 ile 50.000 ₺ arası olmalı.`);
         }
-        upsertPrice.run(id, price, available, ts);
+        pricesMap[String(id)] = { price, available, updated: ts };
       }
-      const rows = listPrices.all();
-      return send(req, res, 200, { ok: true, updated: ts, items: rows });
+      writeJsonAtomic(pricesFile, pricesMap);
+      return send(req, res, 200, { ok: true, updated: ts });
+    }
+
+    /* ---------- Masa Sipariş Sistemi ---------- */
+
+    /* Müşteri: masa bilgisi */
+    if (req.method === 'GET' && pathname === '/api/tables') {
+      return send(req, res, 200, { count: TABLE_COUNT });
+    }
+
+    /* Müşteri: sipariş ver */
+    if (req.method === 'POST' && pathname === '/api/orders') {
+      // Tüm masalar aynı Wi-Fi'dan (tek IP) gelebileceği için limit geniş tutuldu.
+      limit(req, 'orders', 3000, 300);
+      const data = await readJson(req);
+      const table = Number(data.table);
+      if (!Number.isInteger(table) || table < 1 || table > TABLE_COUNT) {
+        throw new HttpError(400, `Masa numarası 1 ile ${TABLE_COUNT} arasında olmalı.`);
+      }
+      if (!Array.isArray(data.items) || !data.items.length || data.items.length > 30) {
+        throw new HttpError(400, 'Sipariş listesi boş.');
+      }
+      const merged = new Map();
+      for (const entry of data.items) {
+        const id = Number(entry?.id);
+        const qty = Math.round(Number(entry?.qty));
+        if (!Number.isInteger(id) || !Number.isFinite(qty) || qty < 1 || qty > 50) {
+          throw new HttpError(400, 'Sipariş adetlerini kontrol edin.');
+        }
+        merged.set(id, (merged.get(id) || 0) + qty);
+      }
+      const items = [];
+      for (const [id, qty] of merged) {
+        const p = currentProduct(id);
+        if (!p) throw new HttpError(400, 'Menüde olmayan bir ürün seçildi.');
+        if (!p.available) throw new HttpError(409, `${p.name} şu an tükendi. Listeden çıkarıp tekrar deneyin.`);
+        items.push({ id, name: p.name, price: p.price, qty });
+      }
+      const prefs = Array.isArray(data.prefs) ? [...new Set(data.prefs.filter(x => PREF_OPTIONS.has(x)))] : [];
+      const note = typeof data.note === 'string' ? data.note.replace(/\p{C}/gu, ' ').trim().slice(0, 200) : '';
+      const now = Date.now();
+      const token = randomUUID();
+      const order = {
+        id: randomUUID(),
+        no: ++ordersState.seq,
+        table,
+        items,
+        prefs,
+        note,
+        total: items.reduce((sum, x) => sum + x.price * x.qty, 0),
+        status: 'yeni',
+        created: now,
+        updated: now,
+        owner: hash(token),
+      };
+      ordersState.list.push(order);
+      saveOrders();
+      return send(req, res, 201, { ...publicOrder(order), token });
+    }
+
+    /* Müşteri: kendi siparişinin durumu / iptali */
+    const orderItem = /^\/api\/orders\/([a-f0-9-]{36})$/.exec(pathname);
+    if (orderItem && (req.method === 'GET' || req.method === 'DELETE')) {
+      const token = req.headers.authorization?.match(/^Bearer ([a-f0-9-]{36})$/)?.[1];
+      const order = token && ordersState.list.find(o => o.id === orderItem[1] && o.owner === hash(token));
+      if (!order) throw new HttpError(404, 'Sipariş bulunamadı.');
+      if (req.method === 'DELETE') {
+        if (order.status !== 'yeni') throw new HttpError(409, 'Sipariş hazırlanmaya başladı, iptal için ekibe seslen.');
+        order.status = 'iptal';
+        order.updated = Date.now();
+        saveOrders();
+      }
+      return send(req, res, 200, publicOrder(order));
+    }
+
+    /* Müşteri: garson çağır / hesap iste */
+    const callMatch = /^\/api\/tables\/(\d{1,3})\/call$/.exec(pathname);
+    if (req.method === 'POST' && callMatch) {
+      limit(req, 'calls', 3000, 300);
+      const table = Number(callMatch[1]);
+      if (table < 1 || table > TABLE_COUNT) throw new HttpError(400, 'Geçersiz masa numarası.');
+      const data = await readJson(req);
+      const type = data.type === 'hesap' ? 'hesap' : 'garson';
+      ordersState.calls ||= [];
+      const existing = ordersState.calls.find(c => c.table === table && c.type === type);
+      if (existing) existing.created = Date.now();
+      else ordersState.calls.push({ id: randomUUID(), table, type, created: Date.now() });
+      saveOrders();
+      return send(req, res, 201, { ok: true });
+    }
+
+    /* Admin: aktif siparişler, son kapananlar ve çağrılar */
+    if (req.method === 'GET' && pathname === '/api/admin/orders') {
+      if (!getAdminSession(req)) throw new HttpError(401, 'Yetkisiz işlem. Lütfen yeniden giriş yapın.');
+      const since = Date.now() - 86400000;
+      const orders = ordersState.list
+        .filter(o => OPEN_STATUSES.has(o.status) || o.updated > since)
+        .map(publicOrder);
+      return send(req, res, 200, { version: ordersVersion, tableCount: TABLE_COUNT, orders, calls: ordersState.calls || [] });
+    }
+
+    /* Admin: sipariş durumunu değiştir */
+    const adminOrder = /^\/api\/admin\/orders\/([a-f0-9-]{36})$/.exec(pathname);
+    if (req.method === 'PATCH' && adminOrder) {
+      if (!getAdminSession(req)) throw new HttpError(401, 'Yetkisiz işlem. Lütfen yeniden giriş yapın.');
+      const data = await readJson(req);
+      if (!ORDER_STATUSES.includes(data.status)) throw new HttpError(400, 'Geçersiz sipariş durumu.');
+      const order = ordersState.list.find(o => o.id === adminOrder[1]);
+      if (!order) throw new HttpError(404, 'Sipariş bulunamadı.');
+      order.status = data.status;
+      order.updated = Date.now();
+      saveOrders();
+      return send(req, res, 200, publicOrder(order));
+    }
+
+    /* Admin: masanın hesabını kapat (açık siparişler -> kapandı, çağrılar temizlenir) */
+    const closeTable = /^\/api\/admin\/tables\/(\d{1,3})\/close$/.exec(pathname);
+    if (req.method === 'POST' && closeTable) {
+      if (!getAdminSession(req)) throw new HttpError(401, 'Yetkisiz işlem. Lütfen yeniden giriş yapın.');
+      const table = Number(closeTable[1]);
+      const now = Date.now();
+      let closed = 0;
+      for (const o of ordersState.list) {
+        if (o.table === table && OPEN_STATUSES.has(o.status)) {
+          o.status = 'kapandi';
+          o.updated = now;
+          closed++;
+        }
+      }
+      ordersState.calls = (ordersState.calls || []).filter(c => c.table !== table);
+      saveOrders();
+      return send(req, res, 200, { ok: true, closed });
+    }
+
+    /* Admin: çağrıyı gördüm */
+    const adminCall = /^\/api\/admin\/calls\/([a-f0-9-]{36})$/.exec(pathname);
+    if (req.method === 'DELETE' && adminCall) {
+      if (!getAdminSession(req)) throw new HttpError(401, 'Yetkisiz işlem. Lütfen yeniden giriş yapın.');
+      ordersState.calls = (ordersState.calls || []).filter(c => c.id !== adminCall[1]);
+      saveOrders();
+      return send(req, res, 200, { ok: true });
     }
 
     /* Existing Public APIs */
     if (req.method === 'GET' && pathname === '/api/stories') {
-      return send(req, res, 200, { stories: listStories.all(Date.now() - day) });
+      const cutoff = Date.now() - day;
+      const visible = storiesList
+        .filter(s => s.created > cutoff)
+        .sort((a, b) => b.created - a.created)
+        .slice(0, 100)
+        .map(({ id, name, created }) => ({ id, name, created }));
+      return send(req, res, 200, { stories: visible });
     }
     if (req.method === 'GET' && pathname === '/api/business') {
       return send(req, res, 200, business);
     }
     const item = /^\/api\/stories\/([a-f0-9-]{36})$/.exec(pathname);
     if (req.method === 'GET' && item) {
-      const row = getImage.get(item[1], Date.now() - day);
-      if (row) return send(req, res, 200, row.image, 'image/jpeg');
+      const cutoff = Date.now() - day;
+      const found = storiesList.find(s => s.id === item[1] && s.created > cutoff);
+      const imgFile = join(imagesDir, item[1] + '.jpg');
+      if (found && existsSync(imgFile)) return send(req, res, 200, readFileSync(imgFile), 'image/jpeg');
     }
     if (req.method === 'DELETE' && item) {
       const token = req.headers.authorization?.match(/^Bearer ([a-f0-9-]{36})$/)?.[1];
-      if (token && removeStory.run(item[1], hash(token)).changes) return send(req, res, 200, {});
+      if (token) {
+        const h = hash(token);
+        const idx = storiesList.findIndex(s => s.id === item[1] && s.owner === h);
+        if (idx >= 0) {
+          storiesList.splice(idx, 1);
+          writeJsonAtomic(storiesFile, storiesList);
+          try { unlinkSync(join(imagesDir, item[1] + '.jpg')); } catch {}
+          return send(req, res, 200, {});
+        }
+      }
     }
     if (req.method === 'POST' && pathname === '/api/stories') {
       limit(req, 'stories');
@@ -380,7 +581,9 @@ const server = createServer({ requestTimeout: 15000 }, async (req, res) => {
       }
       const id = randomUUID();
       const token = randomUUID();
-      insertStory.run(id, name, bytes, Date.now(), hash(token));
+      writeFileSync(join(imagesDir, id + '.jpg'), bytes);
+      storiesList.unshift({ id, name, created: Date.now(), owner: hash(token) });
+      writeJsonAtomic(storiesFile, storiesList);
       return send(req, res, 201, { id, token });
     }
     if (req.method === 'POST' && pathname === '/api/fortune') {

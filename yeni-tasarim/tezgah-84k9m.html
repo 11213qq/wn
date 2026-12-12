@@ -293,7 +293,69 @@
     }
     .price-input-wrap span { color: var(--muted); font-size: 13px; margin-left: 4px; }
 
+    /* Siparişler */
+    .sb-link { justify-content: space-between; gap: 8px; }
+    .sb-badge { min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--red); color: #fff; font-size: 11.5px; font-weight: 700; text-align: center; line-height: 20px; }
+    .live-dot { font-size: 12.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+    .live-dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .live-dot.off::before { background: var(--red); }
+    .calls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .calls:empty { display: none; }
+    .call-chip { display: inline-flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; border-radius: 6px; background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; font-weight: 600; }
+    .call-chip.hesap { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+    .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+    .col { background: #e9eef4; border-radius: 6px; padding: 10px; min-height: 200px; }
+    .col h2 { margin: 2px 4px 10px; font-size: 13px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: .03em; }
+    .col h2 span { color: var(--muted); font-weight: 600; }
+    .col-list { display: grid; gap: 10px; }
+    .col-empty { padding: 18px 8px; text-align: center; color: var(--muted); font-size: 13px; }
+    .ocard { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
+    .ocard.fresh { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(37, 99, 235, .18); }
+    .ocard.late .o-time { color: var(--red); font-weight: 700; }
+    .o-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+    .o-table { font-size: 18px; font-weight: 800; }
+    .o-no { color: var(--muted); font-size: 12px; margin-left: 6px; font-weight: 600; }
+    .o-time { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .o-items { margin: 0 0 8px; padding: 0; list-style: none; font-size: 14px; }
+    .o-items li { padding: 2px 0; }
+    .o-items b { display: inline-block; min-width: 26px; }
+    .o-extra { margin: 0 0 8px; padding: 6px 8px; border-radius: 4px; background: var(--yellow-bg); font-size: 12.5px; }
+    .o-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .o-total { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .o-actions { display: flex; gap: 6px; }
+    .btn-danger { color: var(--red); }
+
+    /* Masalar */
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; font-size: 12.5px; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .lg { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line-strong); background: #fff; }
+    .lg-open { background: var(--green-bg); border-color: #86efac; }
+    .lg-new { background: #dbeafe; border-color: #93c5fd; }
+    .lg-call { background: #ffedd5; border-color: #fb923c; }
+    .tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+    .tbl { height: 72px; display: grid; align-content: center; justify-items: center; gap: 2px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--ink); }
+    .tbl:hover { border-color: var(--blue); }
+    .tbl strong { font-size: 18px; }
+    .tbl small { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .tbl.open { background: var(--green-bg); border-color: #86efac; }
+    .tbl.new { background: #dbeafe; border-color: #93c5fd; }
+    .tbl.call { background: #ffedd5; border-color: #fb923c; }
+    .table-dialog { width: min(520px, calc(100% - 24px)); padding: 0; border: 1px solid var(--line-strong); border-radius: 8px; }
+    .table-dialog::backdrop { background: rgba(15, 23, 42, .4); }
+    .td-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+    .td-head h2 { margin: 0; font-size: 18px; }
+    #td-body { padding: 14px 18px 18px; }
+    .td-order { padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .td-sum { display: flex; justify-content: space-between; margin: 14px 0; font-size: 18px; font-weight: 800; }
+    .status-tag { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 11.5px; font-weight: 700; background: #f1f5f9; color: #475569; }
+    .status-tag.yeni { background: #dbeafe; color: #1e40af; }
+    .status-tag.hazirlaniyor { background: #fef3c7; color: #92400e; }
+    .status-tag.serviste { background: var(--green-bg); color: #166534; }
+
+    @media (max-width: 1100px) { .board { grid-template-columns: 1fr; } }
+
     @media (max-width: 860px) {
+      .sb-foot { display: flex; gap: 6px; }
       .shell { grid-template-columns: 1fr; }
       .sidebar { flex-direction: row; align-items: center; justify-content: space-between; padding: 12px 16px; gap: 12px; }
       .sb-brand { padding: 0; margin: 0; border: 0; }
@@ -333,24 +395,71 @@
       <span>Yönetim Paneli</span>
     </div>
     <nav class="sb-nav">
-      <a class="sb-link active" href="#fiyatlar">Fiyat &amp; Stok</a>
+      <a class="sb-link" href="#siparisler" data-view="siparisler">Siparişler <span class="sb-badge" id="nav-new" hidden></span></a>
+      <a class="sb-link" href="#masalar" data-view="masalar">Masalar <span class="sb-badge" id="nav-calls" hidden></span></a>
+      <a class="sb-link" href="#fiyatlar" data-view="fiyatlar">Fiyat &amp; Stok</a>
       <a class="sb-link" href="/" target="_blank" rel="noopener">Siteyi Aç ↗</a>
     </nav>
     <div class="sb-foot">
+      <button class="sb-link" type="button" id="sound-btn" style="width:100%">Ses: Açık</button>
       <button class="sb-link" type="button" id="logout-btn" style="width:100%">Çıkış Yap</button>
     </div>
   </aside>
 
   <div class="main-col">
     <header class="topbar">
-      <h1>Fiyat ve Stok Yönetimi</h1>
-      <div class="topbar-actions">
+      <h1 id="view-title">Siparişler</h1>
+      <div class="topbar-actions" data-view-only="fiyatlar">
         <button class="btn" type="button" id="revert-btn" disabled>Geri Al</button>
         <button class="btn btn-primary" type="button" id="save-btn" disabled>Değişiklikleri Kaydet</button>
       </div>
+      <div class="topbar-actions" data-view-only="siparisler masalar">
+        <span class="live-dot" id="live-state">Canlı</span>
+      </div>
     </header>
 
-    <main class="content">
+    <!-- SİPARİŞLER -->
+    <main class="content" data-view-panel="siparisler">
+      <div class="stats">
+        <div class="stat"><div class="stat-label">Yeni Sipariş</div><div class="stat-val" id="os-new" style="color:var(--blue)">0</div></div>
+        <div class="stat"><div class="stat-label">Hazırlanıyor</div><div class="stat-val" id="os-prep" style="color:#b45309">0</div></div>
+        <div class="stat"><div class="stat-label">Açık Masa</div><div class="stat-val" id="os-tables">0</div></div>
+        <div class="stat"><div class="stat-label">Bugün Kapanan Ciro</div><div class="stat-val" id="os-revenue" style="color:var(--green)">0 ₺</div></div>
+      </div>
+      <p class="msg" id="orders-msg" role="status" style="margin:0 0 12px"></p>
+      <div class="calls" id="calls"></div>
+      <div class="board">
+        <section class="col" aria-labelledby="col-yeni"><h2 id="col-yeni">Yeni <span id="cnt-yeni"></span></h2><div class="col-list" id="list-yeni"></div></section>
+        <section class="col" aria-labelledby="col-hazir"><h2 id="col-hazir">Hazırlanıyor <span id="cnt-hazirlaniyor"></span></h2><div class="col-list" id="list-hazirlaniyor"></div></section>
+        <section class="col" aria-labelledby="col-servis"><h2 id="col-servis">Serviste (hesap açık) <span id="cnt-serviste"></span></h2><div class="col-list" id="list-serviste"></div></section>
+      </div>
+    </main>
+
+    <!-- MASALAR -->
+    <main class="content" data-view-panel="masalar" hidden>
+      <div class="legend">
+        <span><i class="lg lg-empty"></i>Boş</span>
+        <span><i class="lg lg-open"></i>Hesap açık</span>
+        <span><i class="lg lg-new"></i>Yeni sipariş</span>
+        <span><i class="lg lg-call"></i>Garson / hesap çağrısı</span>
+      </div>
+      <div class="tables" id="tables"></div>
+      <div class="box" style="margin-top:18px">
+        <div class="box-bar"><strong>Masa QR bağlantıları</strong><span class="bulk-label">Her masaya kendi bağlantısını QR kod olarak yapıştırın; müşteri okuttuğunda masa numarası otomatik seçilir.</span></div>
+        <div style="padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <code id="qr-sample"></code>
+          <button class="btn btn-sm" type="button" id="qr-copy">100 masanın bağlantılarını kopyala</button>
+        </div>
+      </div>
+    </main>
+
+    <dialog class="table-dialog" id="table-dialog" aria-labelledby="td-title">
+      <div class="td-head"><h2 id="td-title"></h2><button class="btn btn-sm" type="button" id="td-close">Kapat</button></div>
+      <div id="td-body"></div>
+    </dialog>
+
+    <!-- FİYAT & STOK -->
+    <main class="content" data-view-panel="fiyatlar" hidden>
       <div class="stats">
         <div class="stat"><div class="stat-label">Toplam Ürün</div><div class="stat-val" id="st-total">0</div></div>
         <div class="stat"><div class="stat-label">Satışta</div><div class="stat-val" id="st-avail" style="color:var(--green)">0</div></div>
@@ -494,14 +603,257 @@
     renderEditor();
   }
 
+  /* ---------- Görünümler ---------- */
+  const VIEWS = { siparisler: 'Siparişler', masalar: 'Masalar', fiyatlar: 'Fiyat ve Stok Yönetimi' };
+  function setView() {
+    const view = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'siparisler';
+    document.querySelectorAll('[data-view-panel]').forEach(p => { p.hidden = p.dataset.viewPanel !== view; });
+    document.querySelectorAll('[data-view-only]').forEach(p => { p.hidden = !p.dataset.viewOnly.split(' ').includes(view); });
+    document.querySelectorAll('[data-view]').forEach(a => a.classList.toggle('active', a.dataset.view === view));
+    $('view-title').textContent = VIEWS[view];
+  }
+  window.addEventListener('hashchange', setView);
+
+  /* ---------- Siparişler ---------- */
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const tl = n => Number(n || 0).toLocaleString('tr-TR') + ' ₺';
+  const STATUS_TEXT = { yeni: 'Yeni', hazirlaniyor: 'Hazırlanıyor', serviste: 'Serviste', kapandi: 'Kapandı', iptal: 'İptal' };
+  const OPEN = new Set(['yeni', 'hazirlaniyor', 'serviste']);
+  let orders = [];
+  let calls = [];
+  let tableCount = 100;
+  let seenIds = null;
+  let freshIds = new Set();
+  let ordersTimer = 0;
+  let minuteTimer = 0;
+  let ordersVersion = 0;
+  let soundOn = localStorage.getItem('yiyingari.adminSound') !== 'off';
+  let audioCtx = null;
+  const baseTitle = document.title;
+
+  function beep() {
+    if (!soundOn) return;
+    try {
+      audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.18].forEach((t, i) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.frequency.value = i ? 1175 : 880;
+        g.gain.setValueAtTime(0.0001, audioCtx.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(0.25, audioCtx.currentTime + t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + t + 0.16);
+        o.connect(g).connect(audioCtx.destination);
+        o.start(audioCtx.currentTime + t);
+        o.stop(audioCtx.currentTime + t + 0.17);
+      });
+    } catch {}
+  }
+  function syncSoundBtn() { $('sound-btn').textContent = soundOn ? 'Ses: Açık' : 'Ses: Kapalı'; }
+  $('sound-btn').addEventListener('click', () => {
+    soundOn = !soundOn;
+    localStorage.setItem('yiyingari.adminSound', soundOn ? 'on' : 'off');
+    syncSoundBtn();
+    if (soundOn) beep();
+  });
+  syncSoundBtn();
+
+  const minutesAgo = ts => Math.max(0, Math.floor((Date.now() - ts) / 60000));
+  const ago = ts => { const m = minutesAgo(ts); return m < 1 ? 'şimdi' : m < 60 ? m + ' dk önce' : Math.floor(m / 60) + ' sa ' + (m % 60) + ' dk önce'; };
+  const clock = ts => new Date(ts).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+
+  function orderCard(o) {
+    const late = o.status !== 'serviste' && minutesAgo(o.created) >= 20;
+    const actions = {
+      yeni: `<button class="btn btn-sm btn-danger" data-set="${o.id}" data-status="iptal">İptal</button><button class="btn btn-sm btn-primary" data-set="${o.id}" data-status="hazirlaniyor">Hazırla</button>`,
+      hazirlaniyor: `<button class="btn btn-sm" data-set="${o.id}" data-status="yeni">← Geri</button><button class="btn btn-sm btn-primary" data-set="${o.id}" data-status="serviste">Servis edildi</button>`,
+      serviste: `<button class="btn btn-sm" data-open-table="${o.table}">Masa ${o.table} hesabı</button>`,
+    }[o.status] || '';
+    return `
+      <article class="ocard${freshIds.has(o.id) ? ' fresh' : ''}${late ? ' late' : ''}">
+        <div class="o-head">
+          <span><span class="o-table">Masa ${o.table}</span><span class="o-no">#${o.no}</span></span>
+          <span class="o-time" title="${clock(o.created)}">${clock(o.created)} · ${ago(o.created)}</span>
+        </div>
+        <ul class="o-items">${o.items.map(x => `<li><b>${x.qty}×</b> ${esc(x.name)}</li>`).join('')}</ul>
+        ${o.prefs?.length || o.note ? `<p class="o-extra">${[...(o.prefs || []), o.note].filter(Boolean).map(esc).join(' · ')}</p>` : ''}
+        <div class="o-foot"><span class="o-total">${tl(o.total)}</span><span class="o-actions">${actions}</span></div>
+      </article>`;
+  }
+
+  function tableState(n) {
+    const open = orders.filter(o => o.table === n && OPEN.has(o.status));
+    return {
+      open,
+      total: open.reduce((s, o) => s + o.total, 0),
+      hasNew: open.some(o => o.status === 'yeni'),
+      calls: calls.filter(c => c.table === n),
+    };
+  }
+
+  function renderOrders() {
+    const by = s => orders.filter(o => o.status === s).sort((a, b) => a.created - b.created);
+    ['yeni', 'hazirlaniyor', 'serviste'].forEach(s => {
+      const list = by(s);
+      $('list-' + s).innerHTML = list.length ? list.map(orderCard).join('') : '<div class="col-empty">Sipariş yok</div>';
+      $('cnt-' + s).textContent = list.length ? '(' + list.length + ')' : '';
+    });
+    const newCount = by('yeni').length;
+    const openTables = new Set(orders.filter(o => OPEN.has(o.status)).map(o => o.table));
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const revenue = orders.filter(o => o.status === 'kapandi' && o.updated >= today.getTime()).reduce((s, o) => s + o.total, 0);
+    $('os-new').textContent = newCount;
+    $('os-prep').textContent = by('hazirlaniyor').length;
+    $('os-tables').textContent = openTables.size;
+    $('os-revenue').textContent = tl(revenue);
+    $('nav-new').hidden = !newCount;
+    $('nav-new').textContent = newCount;
+    $('nav-calls').hidden = !calls.length;
+    $('nav-calls').textContent = calls.length;
+    document.title = (newCount + calls.length ? `(${newCount + calls.length}) ` : '') + baseTitle;
+
+    $('calls').innerHTML = calls.slice().sort((a, b) => a.created - b.created).map(c => `
+      <span class="call-chip ${c.type}">Masa ${c.table} · ${c.type === 'hesap' ? 'Hesap istiyor' : 'Garson çağırıyor'} · ${ago(c.created)}
+        <button class="btn btn-sm" data-call-done="${c.id}">Tamam</button>
+        ${c.type === 'hesap' ? `<button class="btn btn-sm" data-open-table="${c.table}">Hesabı aç</button>` : ''}
+      </span>`).join('');
+
+    $('tables').innerHTML = Array.from({ length: tableCount }, (_, i) => {
+      const n = i + 1;
+      const st = tableState(n);
+      const cls = st.calls.length ? 'call' : st.hasNew ? 'new' : st.open.length ? 'open' : '';
+      const label = st.calls.length ? (st.calls.some(c => c.type === 'hesap') ? 'Hesap!' : 'Garson!') : st.open.length ? tl(st.total) : 'Boş';
+      return `<button type="button" class="tbl ${cls}" data-open-table="${n}" aria-label="Masa ${n}, ${label}"><strong>${n}</strong><small>${label}</small></button>`;
+    }).join('');
+
+    if ($('table-dialog').open) renderTableDialog(Number($('table-dialog').dataset.table));
+  }
+
+  function renderTableDialog(n) {
+    const st = tableState(n);
+    const closedToday = orders.filter(o => o.table === n && o.status === 'kapandi').sort((a, b) => b.updated - a.updated).slice(0, 5);
+    $('table-dialog').dataset.table = n;
+    $('td-title').textContent = 'Masa ' + n;
+    $('td-body').innerHTML = `
+      ${st.calls.map(c => `<p class="call-chip ${c.type}" style="margin:0 0 10px">${c.type === 'hesap' ? 'Hesap istiyor' : 'Garson çağırıyor'} · ${ago(c.created)} <button class="btn btn-sm" data-call-done="${c.id}">Tamam</button></p>`).join('')}
+      ${st.open.length ? st.open.sort((a, b) => a.created - b.created).map(o => `
+        <div class="td-order">
+          <div style="display:flex;justify-content:space-between;gap:8px"><strong>#${o.no} · ${clock(o.created)}</strong><span class="status-tag ${o.status}">${STATUS_TEXT[o.status]}</span></div>
+          <div style="color:var(--muted);font-size:13px">${o.items.map(x => `${x.qty}× ${esc(x.name)} (${tl(x.price * x.qty)})`).join(', ')}</div>
+        </div>`).join('') : '<p style="color:var(--muted)">Bu masada açık hesap yok.</p>'}
+      ${st.open.length ? `
+        <div class="td-sum"><span>Toplam</span><span>${tl(st.total)}</span></div>
+        <button class="btn btn-primary" style="width:100%;height:42px" data-close-table="${n}">Ödeme alındı · Hesabı kapat</button>` : ''}
+      ${closedToday.length ? `<p style="margin:16px 0 4px;font-size:12px;color:var(--muted);font-weight:600">SON KAPANAN</p>${closedToday.map(o => `<div style="font-size:13px;color:var(--muted)">#${o.no} · ${clock(o.updated)} · ${tl(o.total)}</div>`).join('')}` : ''}
+    `;
+  }
+
+  function openTable(n) {
+    renderTableDialog(n);
+    if (!$('table-dialog').open) $('table-dialog').showModal();
+  }
+  $('td-close').addEventListener('click', () => $('table-dialog').close());
+  $('table-dialog').addEventListener('click', e => { if (e.target === $('table-dialog')) $('table-dialog').close(); });
+
+  async function loadOrders() {
+    try {
+      const data = await req('/api/admin/orders');
+      $('live-state').classList.remove('off');
+      $('live-state').textContent = 'Canlı · ' + clock(Date.now());
+      tableCount = data.tableCount || 100;
+      const changed = data.version !== ordersVersion;
+      ordersVersion = data.version;
+      orders = data.orders;
+      const newCalls = (data.calls || []).filter(c => seenIds && !seenIds.has(c.id + c.created));
+      calls = data.calls || [];
+      const incoming = orders.filter(o => o.status === 'yeni' && seenIds && !seenIds.has(o.id));
+      incoming.forEach(o => freshIds.add(o.id));
+      if (incoming.length || newCalls.length) beep();
+      seenIds = new Set([...orders.map(o => o.id), ...calls.map(c => c.id + c.created)]);
+      if (changed || incoming.length) renderOrders();
+    } catch (err) {
+      if (/Yetkisiz|Oturum/i.test(err.message)) return showGate(err.message);
+      $('live-state').classList.add('off');
+      $('live-state').textContent = 'Bağlantı yok, tekrar deneniyor';
+    }
+  }
+
+  function startOrders() {
+    clearInterval(ordersTimer);
+    seenIds = null;
+    ordersVersion = 0;
+    loadOrders();
+    ordersTimer = setInterval(loadOrders, 4000);
+    if (!minuteTimer) minuteTimer = setInterval(() => { if (!$('panel').hidden) renderOrders(); }, 30000);
+  }
+
+  async function setOrderStatus(id, status) {
+    try {
+      await req('/api/admin/orders/' + id, { method: 'PATCH', body: JSON.stringify({ status }) });
+      freshIds.delete(id);
+      ordersVersion = 0;
+      await loadOrders();
+    } catch (err) {
+      if (/Yetkisiz|Oturum/i.test(err.message)) return showGate(err.message);
+      $('orders-msg').className = 'msg err';
+      $('orders-msg').textContent = err.message;
+    }
+  }
+
+  document.addEventListener('click', async e => {
+    const set = e.target.closest('[data-set]');
+    if (set) {
+      if (set.dataset.status === 'iptal' && !confirm('Bu sipariş iptal edilsin mi?')) return;
+      set.disabled = true;
+      return setOrderStatus(set.dataset.set, set.dataset.status);
+    }
+    const tbl = e.target.closest('[data-open-table]');
+    if (tbl) return openTable(Number(tbl.dataset.openTable));
+    const done = e.target.closest('[data-call-done]');
+    if (done) {
+      done.disabled = true;
+      try { await req('/api/admin/calls/' + done.dataset.callDone, { method: 'DELETE' }); } catch {}
+      ordersVersion = 0;
+      return loadOrders();
+    }
+    const close = e.target.closest('[data-close-table]');
+    if (close) {
+      const n = close.dataset.closeTable;
+      if (!confirm(`Masa ${n} hesabı kapatılsın mı? Açık siparişler "kapandı" olarak işaretlenecek.`)) return;
+      close.disabled = true;
+      try {
+        await req(`/api/admin/tables/${n}/close`, { method: 'POST', body: '{}' });
+        ordersVersion = 0;
+        await loadOrders();
+        $('table-dialog').close();
+      } catch (err) {
+        if (/Yetkisiz|Oturum/i.test(err.message)) return showGate(err.message);
+        alert(err.message);
+        close.disabled = false;
+      }
+    }
+  });
+
+  const qrBase = location.origin + '/menu.html?masa=';
+  $('qr-sample').textContent = qrBase + '12';
+  $('qr-copy').addEventListener('click', async () => {
+    const text = Array.from({ length: tableCount }, (_, i) => `Masa ${i + 1}\t${qrBase}${i + 1}`).join('\n');
+    try { await navigator.clipboard.writeText(text); $('qr-copy').textContent = 'Kopyalandı ✓'; }
+    catch { $('qr-copy').textContent = 'Kopyalanamadı'; }
+    setTimeout(() => { $('qr-copy').textContent = `${tableCount} masanın bağlantılarını kopyala`; }, 2500);
+  });
+
   async function openPanel() {
     $('gate').hidden = true;
     $('panel').hidden = false;
     $('panel-msg').textContent = '';
+    setView();
+    startOrders();
     await loadPrices();
   }
 
   function showGate(msg = '') {
+    clearInterval(ordersTimer);
+    if ($('table-dialog').open) $('table-dialog').close();
     token = '';
     sessionStorage.removeItem(TOKEN_KEY);
     $('panel').hidden = true;

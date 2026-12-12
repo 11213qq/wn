@@ -2,12 +2,21 @@ services:
   - type: web
     name: yiyingari-api
     runtime: node
-    plan: free
+    # Kalıcı disk ücretsiz planda yok; siparişler ve fiyatlar silinmesin diye "starter" (ücretli) plan.
+    plan: starter
     buildCommand: ""
     startCommand: "node server.mjs"
+    disk:
+      name: yiyingari-data
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
       - key: HOST
         value: "0.0.0.0"
+      - key: DATA_DIR
+        value: "/var/data"
+      - key: TABLE_COUNT
+        value: "100"
       - key: ADMIN_PATH
         value: "/tezgah-84k9m"
       - key: ADMIN_PASSWORD
