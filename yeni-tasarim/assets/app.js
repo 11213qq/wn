@@ -5,6 +5,9 @@
     "mezgit-ekmek": "./assets/urun-3.webp",
     "hamsi-ekmek": "./assets/urun-4.webp",
     "sardalya-porsiyon": "./assets/urun-5.webp",
+    "mezgit-porsiyon": "./assets/porsiyon-mezgit.jpg",
+    "kalamar-porsiyon": "./assets/porsiyon-kalamar.jpg",
+    "midye-porsiyon": "./assets/porsiyon-midye.jpg",
     "salata": "./assets/urun-6.webp",
     "cipura": "./assets/urun-7.webp",
     "kalamar-ekmek": "./assets/urun-8.webp",
@@ -19,9 +22,9 @@
     { name: "Midye Ekmek", price: 200, cat: "ekmek", img: "midye-ekmek", badge: "Sokak lezzeti", desc: "Çıtır midye tava, sıcak ekmek arasında servis", allergen: "Yumuşakça" },
     { name: "Sardalya Porsiyon", price: 320, cat: "porsiyon", img: "sardalya-porsiyon", badge: "Doyurucu", desc: "Bol porsiyon sardalya, mevsim yeşilliği ve limon ile", allergen: "Balık" },
     { name: "Hamsi Porsiyon", price: 320, cat: "porsiyon", img: "sardalya-porsiyon", desc: "Çıtır hamsi porsiyon, yanında limon ve taze garnitür", allergen: "Balık" },
-    { name: "Mezgit Porsiyon", price: 420, cat: "porsiyon", img: "mezgit-ekmek", desc: "Bol porsiyon mezgit fileto, sıcak ve çıtır servis", allergen: "Balık" },
-    { name: "Kalamar Porsiyon", price: 500, cat: "porsiyon", img: "kalamar-ekmek", badge: "Paylaşımlık", warm: true, desc: "Masaya paylaşımlık bol çıtır kalamar halkaları", allergen: "Yumuşakça" },
-    { name: "Midye Porsiyon", price: 340, cat: "porsiyon", img: "midye-ekmek", desc: "Sıcacık çıtır midye porsiyon, paylaşmaya ideal", allergen: "Yumuşakça" },
+    { name: "Mezgit Porsiyon", price: 420, cat: "porsiyon", img: "mezgit-porsiyon", desc: "Bol porsiyon mezgit fileto, sıcak ve çıtır servis", allergen: "Balık" },
+    { name: "Kalamar Porsiyon", price: 500, cat: "porsiyon", img: "kalamar-porsiyon", badge: "Paylaşımlık", warm: true, desc: "Masaya paylaşımlık bol çıtır kalamar halkaları", allergen: "Yumuşakça" },
+    { name: "Midye Porsiyon", price: 340, cat: "porsiyon", img: "midye-porsiyon", desc: "Sıcacık çıtır midye porsiyon, paylaşmaya ideal", allergen: "Yumuşakça" },
     { name: "Çipura", price: 550, cat: "balik", img: "cipura", badge: "Izgara", warm: true, desc: "Taze bütün çipura, özenle pişirilmiş, yeşillik ve limon ile", allergen: "Balık" },
     { name: "Levrek", price: 600, cat: "balik", img: "levrek", badge: "Günlük taze", desc: "Taze bütün levrek, hafif ve dengeli Ege lezzeti", allergen: "Balık" },
     { name: "Salata", price: 170, cat: "salata", img: "salata", badge: "Taze", desc: "Balığın en güzel eşlikçisi mevsim yeşillikleri salatası", allergen: "" }
@@ -146,16 +149,51 @@
   function updatePlatePreview(index) {
     const stage = $("plate-stage");
     if (!stage || !products[index]) return;
+    const changed = previewIdx !== index;
     previewIdx = index;
     const p = products[index];
-    $("plate-img").src = images[p.img];
-    $("plate-img").alt = p.name;
+    const imgEl = $("plate-img");
+    if (changed && imgEl) {
+      imgEl.classList.add("is-swapping");
+      setTimeout(() => {
+        imgEl.src = images[p.img];
+        imgEl.alt = p.name;
+        imgEl.classList.remove("is-swapping");
+      }, 90);
+    } else if (imgEl) {
+      imgEl.src = images[p.img];
+      imgEl.alt = p.name;
+    }
+    const photoBtn = $("plate-photo-btn");
+    if (photoBtn) {
+      photoBtn.dataset.item = String(index);
+      photoBtn.setAttribute("aria-label", p.name + " afişini aç");
+    }
     $("plate-name").textContent = p.name;
     $("plate-price").textContent = fmtPlain(p.price);
     $("plate-note").textContent = p.desc;
     $("plate-detail-btn").dataset.item = String(index);
     $("plate-add-btn").dataset.add = String(index);
     document.querySelectorAll(".counter-row").forEach(r => r.classList.toggle("is-preview", Number(r.dataset.rowIdx) === index));
+  }
+
+  function renderMobileStrip() {
+    const strip = $("mobile-signature-strip");
+    if (!strip) return;
+    const pick = [0, 3, 8, 7, 10, 11];
+    strip.innerHTML = pick.map(i => {
+      const p = products[i];
+      if (!p) return "";
+      return `
+        <button class="m-sig-card" type="button" data-item="${i}">
+          <span class="m-sig-img"><img src="${images[p.img]}" alt="${p.name}" width="320" height="240" loading="lazy" decoding="async"></span>
+          <span class="m-sig-meta">
+            <strong>${p.name}</strong>
+            <span>${fmtPlain(p.price)}</span>
+          </span>
+        </button>
+      `;
+    }).join("");
   }
 
   function renderHomeTabs() {
@@ -190,6 +228,7 @@
       `;
     }).join("");
     updatePlatePreview(previewIdx);
+    renderMobileStrip();
   }
 
   if ($("home-tabs")) {
@@ -372,6 +411,18 @@
   }
 
   $("detail-add")?.addEventListener("click", () => addToTray(currentDetailIndex));
+  $("detail-share")?.addEventListener("click", async () => {
+    const p = products[currentDetailIndex];
+    if (!p) return;
+    const text = `Yiyingari’de ${p.name} (${fmtPlain(p.price)}) — ${p.desc}`;
+    const url = location.origin + "/";
+    if (navigator.share) {
+      try { await navigator.share({ title: p.name + " · Yiyingari", text, url }); return; }
+      catch { /* fall through to copy */ }
+    }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Paylaşım mesajı kopyalandı"); }
+    catch { toast(text); }
+  });
   $("close-detail")?.addEventListener("click", () => $("detail").close());
   $("detail")?.addEventListener("click", e => { if (e.target === $("detail")) $("detail").close(); });
   $("detail")?.addEventListener("close", () => {

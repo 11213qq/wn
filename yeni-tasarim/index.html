@@ -18,7 +18,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="./assets/paylasim.png">
-  <link rel="preload" as="image" href="./assets/misafir.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="./assets/hero-balik.jpg" fetchpriority="high">
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/f6.woff2" crossorigin>
   <link rel="stylesheet" href="./assets/fonts.css">
   <link rel="stylesheet" href="./assets/site.css">
@@ -55,7 +55,7 @@
 <main id="main" tabindex="-1">
   <!-- FULL-BLEED EDITORIAL PHOTOGRAPHY HERO -->
   <section class="hero-bleed" aria-labelledby="hero-title">
-    <img class="hero-bg" src="./assets/misafir.webp" alt="Yiyingari’de balık ekmek yiyen bir misafir" width="1000" height="800" fetchpriority="high">
+    <img class="hero-bg" src="./assets/hero-balik.jpg" alt="Ege sahilinde ahşap masada servis edilen çıtır Yiyingari sardalya balık ekmek" width="1408" height="768" fetchpriority="high">
     <div class="hero-scrim" aria-hidden="true"></div>
     <div class="wrap hero-inner">
       <div class="hero-copy">
@@ -67,10 +67,10 @@
           <button class="btn-link-light" type="button" data-open-suggest>Ne yesem?</button>
         </div>
       </div>
-      <div class="hero-aside" aria-hidden="true">
+      <div class="hero-aside">
         <span>Ekmek arası 170 ₺’den</span>
         <span>Porsiyonlar 320 ₺’den</span>
-        <span>Izgara çipura &amp; levrek</span>
+        <a class="hero-map-link" href="https://www.google.com/maps/search/?api=1&query=Yiyingari%20Bal%C4%B1k%20Ekmek" target="_blank" rel="noopener noreferrer">Yol tarifi al <svg aria-hidden="true"><use href="#i-external"/></svg></a>
       </div>
     </div>
   </section>
@@ -85,14 +85,17 @@
       <a class="text-action" href="./menu.html">Tüm menü (13) <svg aria-hidden="true"><use href="#i-right"/></svg></a>
     </div>
 
+    <div class="mobile-signature-strip" id="mobile-signature-strip" aria-label="Öne çıkan lezzetler"></div>
+
     <div class="home-tabs" id="home-tabs" role="group" aria-label="Tezgâh kategorileri"></div>
 
     <div class="counter-stage">
       <ul class="counter-list" id="counter-list"></ul>
       <aside class="plate-stage" id="plate-stage" aria-label="Seçili tabak önizlemesi">
-        <div class="plate-photo">
+        <button class="plate-photo" id="plate-photo-btn" type="button" data-item="0" aria-label="Sardalya Ekmek afişini aç">
           <img id="plate-img" src="./assets/urun-2.webp" alt="Sardalya Ekmek" width="640" height="640">
-        </div>
+          <span class="plate-photo-cue" aria-hidden="true">Afişi aç ↗</span>
+        </button>
         <div class="plate-meta">
           <div class="plate-caption">
             <strong id="plate-name">Sardalya Ekmek</strong>
@@ -138,7 +141,7 @@
     <div class="wrap">
       <div class="waiting-top">
         <div>
-          <h2 id="waiting-title" class="section-heading">Beklerken</h2>
+          <h2 id="waiting-title" class="section-heading">Siparişin ızgaradayken</h2>
           <p class="sec-sub">Masandan hikâye paylaş, 24 saatte bir çark çevir, mini oyun oyna veya kılçık falına baktır.</p>
         </div>
         <div class="yy-stories" aria-label="Hikâyeler"></div>
@@ -227,6 +230,7 @@
   <div class="poster-footer">
     <div class="poster-actions">
       <button class="yy-btn yy-primary" id="detail-add" type="button" style="flex:1">+ Masa listesine ekle</button>
+      <button class="yy-btn" id="detail-share" type="button">Paylaş</button>
     </div>
 
     <details class="poster-more">

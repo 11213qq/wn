@@ -227,14 +227,14 @@ svg {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 62% 28%;
+  object-position: 68% 52%;
 }
 .hero-scrim {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(17, 19, 21, 0.56) 0%, rgba(17, 19, 21, 0.16) 36%, rgba(17, 19, 21, 0.78) 100%),
-    linear-gradient(90deg, rgba(17, 19, 21, 0.72) 0%, rgba(17, 19, 21, 0.26) 54%, rgba(17, 19, 21, 0.08) 100%);
+    linear-gradient(180deg, rgba(14, 22, 30, 0.56) 0%, rgba(14, 22, 30, 0.12) 38%, rgba(14, 22, 30, 0.72) 100%),
+    linear-gradient(90deg, rgba(14, 22, 30, 0.78) 0%, rgba(14, 22, 30, 0.36) 46%, rgba(14, 22, 30, 0.04) 76%);
 }
 .hero-inner {
   position: relative;
@@ -307,13 +307,27 @@ svg {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 6px;
+  gap: 8px;
   font-size: 13.5px;
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.76);
+  color: rgba(255, 255, 255, 0.82);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+.hero-map-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #ffffff;
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+  padding-bottom: 2px;
+  margin-top: 2px;
+  transition: border-color 0.18s var(--ease), opacity 0.18s var(--ease);
+}
+.hero-map-link:hover { border-bottom-color: #ffffff; opacity: 0.85; }
+.hero-map-link svg { width: 14px; height: 14px; }
 
 /* TEZGÂH — Pure Gallery Menu Index */
 .counter-section {
@@ -450,17 +464,45 @@ svg {
   top: 100px;
 }
 .plate-photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
   aspect-ratio: 1 / 1;
   overflow: hidden;
   background: var(--stone);
   margin-bottom: 18px;
+  text-align: left;
 }
 .plate-photo img {
   width: 100%;
   height: 100%;
-  transition: transform 0.6s var(--ease);
+  transition: transform 0.6s var(--ease), opacity 0.18s var(--ease);
 }
-.plate-stage:hover .plate-photo img { transform: scale(1.025); }
+.plate-photo img.is-swapping { opacity: 0.35; }
+.plate-photo:hover img { transform: scale(1.03); }
+.plate-photo-cue {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  padding: 6px 12px;
+  background: rgba(17, 19, 21, 0.82);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.plate-photo:hover .plate-photo-cue,
+.plate-photo:focus-visible .plate-photo-cue {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Mobile Appetite Signature Strip (hidden on desktop) */
+.mobile-signature-strip { display: none; }
 .plate-caption {
   display: flex;
   align-items: baseline;
@@ -1068,15 +1110,21 @@ svg {
   align-items: flex-end;
   margin-top: 32px;
 }
+.detail--poster[open] {
+  animation: poster-in 0.26s var(--ease) both;
+}
+@keyframes poster-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
 .poster-plate {
-  width: 244px;
-  height: 244px;
+  width: 248px;
+  height: 248px;
   border-radius: 50%;
   overflow: hidden;
-  border: 5px solid #ffffff;
-  outline: 2px solid #163b63;
+  border: 4px solid #ffffff;
   background: #f4f4f2;
-  box-shadow: 0 26px 46px rgba(12, 16, 20, 0.5), 0 8px 18px rgba(12, 16, 20, 0.3);
+  box-shadow: 0 28px 50px rgba(12, 16, 20, 0.52), 0 8px 18px rgba(12, 16, 20, 0.32);
 }
 .poster-plate img {
   width: 100%;
@@ -1262,6 +1310,43 @@ body.has-tray .yy-toast { bottom: 84px; }
   .hero-aside { align-items: flex-start; text-align: left; flex-direction: row; flex-wrap: wrap; gap: 8px 18px; }
   .counter-stage, .atmo-grid, .nf-grid { grid-template-columns: 1fr; }
   .plate-stage { display: none; }
+  .mobile-signature-strip {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin: 0 calc(var(--gutter) * -1) 28px;
+    padding: 0 var(--gutter) 4px;
+  }
+  .mobile-signature-strip::-webkit-scrollbar { display: none; }
+  .m-sig-card {
+    flex: 0 0 210px;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+  }
+  .m-sig-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--stone);
+  }
+  .m-sig-img img { width: 100%; height: 100%; object-fit: cover; }
+  .m-sig-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+  }
+  .m-sig-meta strong { font-size: 14.5px; font-weight: 600; color: var(--ink); }
+  .m-sig-meta span { font-size: 13.5px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .row-num { display: none; }
   .menu-bar { position: static; padding-top: 12px; }
   .home-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 20px; }
