@@ -332,10 +332,13 @@
     currentDetailIndex = index;
     const p = products[index];
     $("detail-name").textContent = p.name;
+    if ($("detail-subtitle")) $("detail-subtitle").textContent = p.desc;
     $("detail-category").textContent = categories.find(c => c.id === p.cat)?.label || "";
     $("detail-price").innerHTML = fmt(p.price);
     $("detail-img").src = images[p.img];
     $("detail-img").alt = p.name;
+    const more = dlg.querySelector(".poster-more");
+    if (more) more.open = false;
     const facts = $("yy-product-facts");
     facts.children[1].textContent = p.cat === "ekmek"
       ? p.desc + ". Sos, garnitür ve ekmek türü için ekibe danışın."

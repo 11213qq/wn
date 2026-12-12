@@ -200,26 +200,51 @@
   </div>
 </footer>
 
-<!-- PRODUCT DETAIL MODAL -->
-<dialog class="detail" id="detail" aria-labelledby="detail-name">
-  <div class="detail-media">
-    <button class="icon-button close" id="close-detail" type="button" aria-label="Kapat"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
-    <img id="detail-img" alt="" width="640" height="640">
-  </div>
-  <div class="detail-copy">
-    <p class="detail-cat" id="detail-category"></p>
-    <h2 id="detail-name"></h2>
-    <div class="detail-price-row">
-      <div class="row-price" id="detail-price" style="font-size:22px"></div>
-      <button class="yy-btn yy-primary" id="detail-add" type="button">Masa listesine ekle</button>
+<!-- PRODUCT DETAIL POSTER MODAL -->
+<dialog class="detail detail--poster" id="detail" aria-labelledby="detail-name">
+  <div class="poster-canvas">
+    <div class="poster-top">
+      <img class="poster-logo" src="./assets/logo.png" alt="Yiyingari" width="112" height="31">
+      <div class="poster-top-right">
+        <span class="poster-cat" id="detail-category"></span>
+        <button class="poster-close" id="close-detail" type="button" aria-label="Kapat"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
     </div>
-    <dl class="yy-detail" id="yy-product-facts">
-      <dt>İçerik</dt><dd></dd>
-      <dt>Alerjen bilgisi</dt><dd></dd>
-      <dt>Besin değerleri</dt><dd>Porsiyon ağırlığı ve besin değeri detayları için ekibimize danışabilirsin.</dd>
-    </dl>
-    <div id="detail-pairing" class="detail-pairing" hidden></div>
-    <p style="margin:0;font-size:13px;color:var(--muted)">Temsili ürün görseli</p>
+
+    <div class="poster-sky-copy">
+      <h2 id="detail-name"></h2>
+      <p class="poster-sub" id="detail-subtitle"></p>
+    </div>
+
+    <div class="poster-stage">
+      <div class="poster-plate">
+        <img id="detail-img" alt="" width="640" height="640">
+      </div>
+      <div class="poster-price-tag" id="detail-price"></div>
+    </div>
+  </div>
+
+  <div class="poster-footer">
+    <div class="poster-actions">
+      <button class="yy-btn yy-primary" id="detail-add" type="button" style="flex:1">+ Masa listesine ekle</button>
+    </div>
+
+    <details class="poster-more">
+      <summary>İçerik, alerjen ve eşlikçi önerisi</summary>
+      <dl class="yy-detail" id="yy-product-facts">
+        <dt>İçerik</dt><dd></dd>
+        <dt>Alerjen bilgisi</dt><dd></dd>
+        <dt>Besin değerleri</dt><dd>Porsiyon ağırlığı ve besin değeri detayları için ekibimize danışabilirsin.</dd>
+      </dl>
+      <div id="detail-pairing" class="detail-pairing" hidden></div>
+      <p style="margin:8px 0 0;font-size:12px;color:var(--muted)">Temsili ürün görseli</p>
+    </details>
+
+    <div class="poster-contact">
+      <span>Her gün 11:00 – 23:00</span>
+      <span>@yiyingaribalikekmek</span>
+      <span>Ege Sahil Tezgâhı</span>
+    </div>
   </div>
 </dialog>
 
