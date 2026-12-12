@@ -811,6 +811,7 @@
   const apiBase = sameOriginApi ? "" : apiOrigin;
 
   async function api(path, options = {}) {
+    if (window.YIYINGARI_STATIC_HOST) throw new Error("Bu özellik için sunucu bağlantısı henüz tamamlanmadı.");
     if (location.protocol === "file:") throw new Error("Bu özellik için siteyi sunucu adresinden açmalısın.");
     const controller = new AbortController();
     const tid = setTimeout(() => controller.abort(), 14000);
@@ -845,18 +846,168 @@
     finally { URL.revokeObjectURL(url); }
   }
 
+  /* "Ne yesem?" multiple-choice quiz */
+  const quizQuestions = [
+    { key: "people", q: "Kaç kişisiniz?", hint: "Masadaki kişi sayısını seç.", options: [
+      { v: 1, e: "🙋", t: "1 kişi" }, { v: 2, e: "👫", t: "2 kişi" }, { v: 3, e: "👨‍👩‍👦", t: "3 kişi" },
+      { v: 4, e: "👨‍👩‍👧‍👦", t: "4 kişi" }, { v: 5, e: "🎉", t: "5 kişi" }, { v: 6, e: "🎊", t: "6+ kişi" } ] },
+    { key: "hunger", q: "Ne kadar açsınız?", hint: "Porsiyonları buna göre ayarlayalım.", options: [
+      { v: "light", e: "🙂", t: "Biraz acıktık", s: "Hafif bir şey olsun" },
+      { v: "normal", e: "😋", t: "Normal açız", s: "Güzelce doyalım" },
+      { v: "big", e: "🐺", t: "Kurt gibi açız", s: "Masa dolsun!" } ] },
+    { key: "style", q: "Nasıl yemek istersiniz?", hint: "Canınızın çektiği servis şeklini seç.", options: [
+      { v: "ekmek", e: "🥖", t: "Ekmek arası", s: "Hızlı ve pratik" },
+      { v: "porsiyon", e: "🍽️", t: "Tabakta porsiyon", s: "Paylaşmalık tava" },
+      { v: "balik", e: "🔥", t: "Izgara balık", s: "Bütün çipura, levrek" },
+      { v: "any", e: "🤷", t: "Fark etmez", s: "Siz seçin" } ] },
+    { key: "taste", q: "Ne canınızı çekiyor?", hint: "Son soru!", options: [
+      { v: "Balık", e: "🐟", t: "Balık", s: "Sardalya, hamsi, mezgit" },
+      { v: "Yumuşakça", e: "🦑", t: "Kalamar & midye", s: "Deniz ürünleri" },
+      { v: "all", e: "🌊", t: "Hepsi olur", s: "Karışık olsun" } ] }
+  ];
+  const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  function buildQuizSuggestion(ans) {
+    const n = ans.people, avail = i => products[i].available !== false;
+    const pool = (cat, taste) => products.map((p, i) => i).filter(i => products[i].cat === cat && avail(i) && (taste === "all" || products[i].allergen === taste));
+    let note = "";
+    const cats = ans.style === "any" ? ["ekmek", "porsiyon", "balik"] : [ans.style];
+    let lists = cats.map(c => shuffle(pool(c, ans.taste))).filter(l => l.length);
+    if (!lists.length) {
+      lists = [shuffle(pool("porsiyon", ans.taste))].filter(l => l.length);
+      if (ans.style === "balik") note = "Izgarada kalamar ve midye yok; onun yerine tava porsiyon önerdik.";
+    }
+    if (!lists.length) lists = [shuffle(pool("ekmek", "all"))];
+    const sharedStyle = ans.style !== "ekmek";
+    let mains = ans.hunger === "light" && sharedStyle ? Math.ceil(n / 2) : n;
+    const picks = {};
+    const add = i => { picks[i] = (picks[i] || 0) + 1; };
+    for (let k = 0; k < mains; k++) { const list = lists[k % lists.length]; add(list[Math.floor(k / lists.length) % list.length]); }
+    if (ans.hunger === "big") {
+      const extra = shuffle(pool("porsiyon", ans.taste).length ? pool("porsiyon", ans.taste) : pool("porsiyon", "all"));
+      for (let k = 0; k < Math.ceil(n / 2); k++) if (extra.length) add(extra[k % extra.length]);
+    }
+    const salad = products.findIndex(p => p.cat === "salata");
+    const salads = (n >= 2 || ans.hunger === "big" || ans.style === "balik") ? Math.max(1, Math.ceil(n / 3)) : 0;
+    if (salad >= 0 && avail(salad) && salads) picks[salad] = salads;
+    return { items: Object.entries(picks).map(([i, q]) => ({ i: Number(i), q })), note };
+  }
+
+  function openQuiz(step = 0, answers = {}) {
+    if (step >= quizQuestions.length) return showQuizResult(answers);
+    const Q = quizQuestions[step];
+    showDialog("Ne yesem?", `
+      <div class="quiz-progress" aria-hidden="true">${quizQuestions.map((_, k) => `<span class="${k <= step ? "on" : ""}"></span>`).join("")}</div>
+      <p class="quiz-q">${Q.q}</p><p class="quiz-hint">${step + 1}/${quizQuestions.length} · ${Q.hint}</p>
+      <div class="quiz-options" role="group" aria-label="${Q.q}">${Q.options.map((o, k) => `<button class="quiz-option" type="button" data-opt="${k}"><span class="quiz-emoji" aria-hidden="true">${o.e}</span>${o.t}${o.s ? `<small>${o.s}</small>` : ""}</button>`).join("")}</div>
+      ${step > 0 ? `<button class="quiz-back" type="button">← Geri</button>` : ""}`);
+    content.querySelectorAll("[data-opt]").forEach(b => b.onclick = () => openQuiz(step + 1, { ...answers, [Q.key]: Q.options[Number(b.dataset.opt)].v }));
+    const back = content.querySelector(".quiz-back");
+    if (back) back.onclick = () => openQuiz(step - 1, answers);
+    content.querySelector(".quiz-option")?.focus();
+  }
+
+  function showQuizResult(ans) {
+    const { items, note } = buildQuizSuggestion(ans);
+    const total = items.reduce((s, x) => s + products[x.i].price * x.q, 0);
+    const label = key => quizQuestions.find(q => q.key === key).options.find(o => o.v === ans[key]).t;
+    showDialog("Size önerimiz", `
+      <p class="quiz-summary">${label("people")} · ${label("hunger")} · ${label("style")} · ${label("taste")}</p>
+      ${note ? `<p class="quiz-summary">${note}</p>` : ""}
+      <div class="quiz-list">${items.map(x => { const p = products[x.i]; return `<div class="quiz-item"><img src="${images[p.img]}" alt="" width="52" height="52"><div><strong>${x.q} × ${p.name}</strong><small>${p.desc}</small></div><b>${fmtPlain(p.price * x.q)}</b></div>`; }).join("")}</div>
+      <div class="quiz-total"><span>Tahmini toplam</span><span>${fmtPlain(total)}</span></div>
+      <div class="quiz-actions">
+        <button class="yy-btn yy-primary" type="button" id="quiz-add">Masa listesine ekle</button>
+        <button class="yy-btn" type="button" id="quiz-again">Başka öner</button>
+        <button class="yy-btn" type="button" id="quiz-restart">Baştan başla</button>
+      </div>`);
+    content.querySelector("#quiz-add").onclick = () => {
+      items.forEach(x => { tray[x.i] = (tray[x.i] || 0) + x.q; });
+      saveTray(); dialog.close(); toast("Öneri masa listene eklendi · Menüde görebilirsin");
+    };
+    content.querySelector("#quiz-again").onclick = () => showQuizResult(ans);
+    content.querySelector("#quiz-restart").onclick = () => openQuiz();
+  }
+
+  /* Full-screen prize wheel (#wheel-screen on the home page) */
+  const wheelShort = { "Sardalya Ekmek": "Sardalya", "Hamsi Ekmek": "Hamsi", "Mezgit Ekmek": "Mezgit", "Kalamar Ekmek": "Kalamar", "Midye Ekmek": "Midye" };
+  let wheelRotation = 0, wheelTimer = 0, wheelBuilt = false;
+  function wheelEls() {
+    const screen = $("wheel-screen");
+    return { screen, disc: $("wheel-disc"), result: screen.querySelector(".wheel-result"), buttons: screen.querySelectorAll("[data-wheel-spin]"), label: screen.querySelector(".wheel-spin-label") };
+  }
+  function buildWheel() {
+    const { screen, disc } = wheelEls();
+    disc.innerHTML = prizeList.map((name, i) => {
+      const p = products.find(x => x.name === name);
+      const a = i * 60 * Math.PI / 180, r = 30;
+      return `<div class="wheel-seg ${i % 2 ? "is-dark" : "is-light"}" data-seg="${i}" style="left:calc(50% + ${(r * Math.sin(a)).toFixed(2)}%);top:calc(50% - ${(r * Math.cos(a)).toFixed(2)}%)">
+        <div class="wheel-seg-inner"><b>${wheelShort[name] || name}</b><img src="${images[p.img]}" alt="" width="96" height="96" loading="lazy" decoding="async"></div></div>`;
+    }).join("");
+    screen.querySelectorAll("[data-wheel-spin]").forEach(b => b.addEventListener("click", spinWheel));
+    screen.querySelector("[data-wheel-close]").addEventListener("click", () => screen.close());
+    screen.querySelector("[data-wheel-quiz]").addEventListener("click", () => { screen.close(); openQuiz(); });
+    screen.addEventListener("close", () => { document.body.style.overflow = ""; });
+    wheelBuilt = true;
+  }
+  function setWheelRotation(deg, animate) {
+    const { disc } = wheelEls();
+    const inners = disc.querySelectorAll(".wheel-seg-inner");
+    const parts = [disc, ...inners];
+    if (!animate) parts.forEach(el => { el.style.transition = "none"; });
+    wheelRotation = deg;
+    disc.style.transform = `rotate(${deg}deg)`;
+    inners.forEach(el => { el.style.transform = `translate(-50%, -50%) rotate(${-deg}deg)`; });
+    if (!animate) { void disc.offsetWidth; parts.forEach(el => { el.style.transition = ""; }); }
+  }
+  function syncWheelSaved() {
+    const { screen, disc, result, buttons, label } = wheelEls();
+    const saved = store.read("spin", null);
+    const valid = saved && saved.time + day > Date.now() && prizeList.includes(saved.name);
+    disc.querySelectorAll(".wheel-seg").forEach((s, i) => s.classList.toggle("is-won", !!valid && prizeList[i] === saved.name));
+    buttons.forEach(b => { b.disabled = !!valid; });
+    screen.classList.remove("is-spinning");
+    if (!valid) { label.textContent = "Çarkı Çevir!"; result.textContent = ""; return null; }
+    const leftMs = Math.max(0, saved.time + day - Date.now());
+    const hrs = Math.floor(leftMs / 3600000), mins = Math.floor((leftMs % 3600000) / 60000);
+    label.textContent = "Bugünkü hakkını kullandın";
+    result.textContent = `Sonucun: ${saved.name} (${hrs} sa ${mins} dk sonra tekrar çevirebilirsin)`;
+    return saved;
+  }
+  function openWheelScreen() {
+    const { screen } = wheelEls();
+    if (!wheelBuilt) buildWheel();
+    clearTimeout(wheelTimer);
+    const saved = syncWheelSaved();
+    setWheelRotation(saved ? -prizeList.indexOf(saved.name) * 60 : 0, false);
+    if (!screen.open) { screen.showModal(); document.body.style.overflow = "hidden"; }
+  }
+  function spinWheel() {
+    if (syncWheelSaved()) return;
+    const { screen, result, buttons, label } = wheelEls();
+    const index = Math.floor(Math.random() * prizeList.length);
+    store.write("spin", { time: Date.now(), name: prizeList[index] });
+    const jitter = Math.random() * 40 - 20;
+    const target = ((-index * 60 + jitter - wheelRotation) % 360 + 360) % 360;
+    buttons.forEach(b => { b.disabled = true; });
+    label.textContent = "Çark dönüyor…"; result.textContent = "";
+    screen.classList.add("is-spinning");
+    setWheelRotation(wheelRotation + 360 * 6 + target, true);
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    wheelTimer = setTimeout(() => {
+      syncWheelSaved();
+      result.textContent = `Tebrikler! Bugünün lezzeti: ${prizeList[index]}`;
+    }, reduced ? 0 : 4700);
+  }
+
   /* Actions: Wheel, Games, Fortune, Story */
   const actions = {
     review() {
-      showDialog("Deneyimini değerlendir", `<p>Yiyingari’deki deneyimin nasıldı?</p><div class="rating-stars" role="group" aria-label="Puan seç">${[1,2,3,4,5].map(n=>`<button type="button" data-rating="${n}" aria-label="${n} yıldız" aria-pressed="false">☆</button>`).join("")}</div><p role="status" style="text-align:center">Bir puan seç. Değerlendirmen yalnızca bu tarayıcıda saklanır.</p>`);
-      content.querySelectorAll('[data-rating]').forEach(button=>button.onclick=()=>{
-        const score=Number(button.dataset.rating);
-        store.write('rating',score);
-        content.querySelectorAll('[data-rating]').forEach(star=>{const active=Number(star.dataset.rating)<=score;star.setAttribute('aria-pressed',String(active));star.textContent=active?'★':'☆';});
-        content.querySelector('[role=status]').textContent=`Teşekkürler! ${score}/5 puanın bu tarayıcıda kaydedildi.`;
-      });
+      window.open("https://share.google/yVbU3lyeHQBbNm24P", "_blank", "noopener");
     },
+    quiz() { openQuiz(); },
     wheel() {
+      if ($("wheel-screen")) { openWheelScreen(); return; }
       showDialog("Çark Çevir!", `
         <p style="margin-top:0;font-size:14px;color:var(--muted)">Ürün çarkını çevir, günün lezzetini keşfet. Bu tarayıcıda 24 saatte bir çevirebilirsin.</p>
         <div class="yy-wheel-wrap"><div class="yy-wheel-pointer" aria-hidden="true"></div><div class="yy-disk">${buildWheelSVG()}</div></div>
@@ -891,7 +1042,13 @@
         timer = setTimeout(() => syncSaved(true), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 3250);
       };
     },
-    games() {
+    games(mode = "choose") {
+      if (mode === "choose") {
+        showDialog("Beklerken Oyna", `<p class="game-choice-intro">Bir oyun seç, siparişin hazırlanırken keyfine bak.</p><div class="game-choices"><button type="button" class="game-choice hasan-choice" id="choose-hasan"><span class="game-choice-art" aria-hidden="true"></span><strong>Balıkçı Hasan</strong><span>Oltanı bırak, balığı yakala.<br>Her balık +1 puan!</span><b>Oyna →</b></button><button type="button" class="game-choice memory-choice" id="choose-memory"><span class="memory-symbol" aria-hidden="true">◇ ◇<br>◇ ◇</span><strong>Deniz Eşleştirme</strong><span>Kartları aç, denizin<br>eşlerini bul.</span><b>Oyna →</b></button></div>`);
+        content.querySelector('#choose-hasan').onclick = () => { dialog.close(); window.YiyingariHasan.open(); };
+        content.querySelector('#choose-memory').onclick = () => actions.games("memory");
+        return;
+      }
       showDialog("Beklerken oyna", `
         <div style="display:flex;gap:8px;margin-bottom:12px">
           <button class="yy-btn" type="button" id="yy-fishing" aria-pressed="true">Balık tutma</button>
@@ -956,7 +1113,8 @@
         }
         startMem();
       };
-      fishTab.click();
+      fishTab.hidden = true;
+      memTab.click();
     },
     fortune() {
       showDialog("Kılçık falı", `
@@ -1075,7 +1233,7 @@
   async function syncLivePrices() {
     if (location.protocol === "file:") return;
     try {
-      const res = await fetch(apiBase + "/api/prices", { cache: "no-store" });
+      const res = await fetch(window.YIYINGARI_STATIC_HOST ? "./snapshot/prices.json" : apiBase + "/api/prices", { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
       if (!Array.isArray(data.items)) return;

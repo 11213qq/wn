@@ -1,0 +1,13 @@
+/* TR | ENG language toggle */
+.lang-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 6px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 800; letter-spacing: .04em; color: inherit; cursor: pointer; }
+.lang-toggle [data-l] { transition: opacity .2s; }
+.lang-toggle .lang-sep { opacity: .55; font-weight: 400; }
+.lang-toggle:not([data-active="en"]) [data-l="en"],
+.lang-toggle[data-active="en"] [data-l="tr"] { opacity: .4; font-weight: 600; }
+.lang-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 6px; }
+.lang-toggle--home { position: absolute; top: 4%; right: 4%; color: #fff; text-shadow: 0 1px 4px #00313e; }
+.lang-toggle--menu { color: var(--ink, #111315); font-size: 14px; }
+@media (max-width: 520px) {
+  .lang-toggle--menu { font-size: 13px; gap: 4px; padding: 0 4px; }
+  .site-header .tray-label { display: none; }
+}

@@ -5,6 +5,12 @@
   const content = dialog.querySelector('.social-content');
   let stream = null;
   let selected = null;
+  const menuToggle=document.querySelector('.home-menu-toggle');
+  const popover=document.querySelector('#home-popover');
+  menuToggle?.addEventListener('click',()=>{const expanded=menuToggle.getAttribute('aria-expanded')==='true';menuToggle.setAttribute('aria-expanded',String(!expanded));popover.hidden=expanded;});
+  document.querySelector('[data-add-story]')?.addEventListener('click',()=>{popover.hidden=true;menuToggle.setAttribute('aria-expanded','false');upload();});
+  popover?.addEventListener('click',e=>{if(e.target.closest('a,[data-yy]')){popover.hidden=true;menuToggle.setAttribute('aria-expanded','false');}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&popover&&!popover.hidden){popover.hidden=true;menuToggle.setAttribute('aria-expanded','false');menuToggle.focus();}});
   const samples = [
     {id:'sample-ece',name:'ece.denizde',avatar:'./assets/avatar-ece.jpg',image:'./assets/sahil.webp',caption:'Bugünün en güzel manzarası. Kuşadası!',sample:true},
     {id:'sample-mert',name:'mert.ege',avatar:'./assets/avatar-mert.jpg',image:'./assets/urun-2.webp',caption:'Sahilde balık ekmek molası.',sample:true},
@@ -26,18 +32,20 @@
     strip.replaceChildren();
     const add=document.createElement('button'); add.type='button';add.className='social-story social-add';
     add.setAttribute('aria-label','Hikâye Ekle');
-    add.innerHTML='<span class="story-ring"><img src="./assets/avatar-ece.jpg" alt=""><span class="story-plus" aria-hidden="true">+</span></span><span>Hikâye Ekle</span>';
+    add.innerHTML='<span class="story-ring"><span class="story-add-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg></span><span class="story-plus" aria-hidden="true">+</span></span><span>Hikâye Ekle</span>';
     add.onclick=upload;strip.append(add);
+    const seen=readSeen();
     stories.forEach((story,index)=>{
-      const button=document.createElement('button');button.type='button';button.className='social-story';
+      const button=document.createElement('button');button.type='button';button.className='social-story'+(seen.includes(story.id)?' is-seen':'');
       button.setAttribute('aria-label',story.name+' hikâyesini aç');
       const ring=document.createElement('span');ring.className='story-ring';
-      const img=document.createElement('img');img.src=story.image;img.alt='';ring.append(img);
+      const img=document.createElement('img');img.src=story.avatar||story.image;img.alt='';ring.append(img);
       const name=document.createElement('span');name.textContent=story.name;
       button.append(ring,name);button.onclick=()=>view(index);strip.append(button);
     });
   }
   async function refresh() {
+    if(window.YIYINGARI_STATIC_HOST){stories=samples;render();return;}
     try {
       const response=await fetch('/api/stories',{cache:'no-store'});
       if(!response.ok)throw Error();
@@ -46,8 +54,10 @@
     } catch { stories=samples; }
     render();
   }
+  function readSeen(){try{return JSON.parse(localStorage.getItem('yiyingari.seenStories'))||[];}catch{return [];}}
+  function markSeen(id){const seen=readSeen();if(seen.includes(id))return;seen.push(id);try{localStorage.setItem('yiyingari.seenStories',JSON.stringify(seen.slice(-50)));}catch{}strip.querySelectorAll('.social-story:not(.social-add)')[stories.findIndex(s=>s.id===id)]?.classList.add('is-seen');}
   function view(index) {
-    const story=stories[index];open(story.name);
+    const story=stories[index];open(story.name);markSeen(story.id);
     const meta=document.createElement('p');meta.className='story-meta';meta.textContent=story.sample?'Örnek hikâye · Tanıtım içeriği':'Yeni hikâye · 24 saat görünür';
     const img=document.createElement('img');img.className='story-full';img.src=story.image;img.alt=story.caption||story.name+' tarafından paylaşılan fotoğraf';
     const caption=document.createElement('p');caption.textContent=story.caption||'Kuşadası’ndan bir an.';
@@ -58,6 +68,7 @@
   }
   function upload() {
     open('Hikâye Ekle');selected=null;
+    if(window.YIYINGARI_STATIC_HOST){content.innerHTML='<p>Hikâye paylaşımı için sunucu bağlantısı henüz tamamlanmadı. Şimdilik örnek hikâyeleri izleyebilirsin.</p>';return;}
     content.innerHTML=`<p class="story-meta">Fotoğrafın ve kullanıcı adın bu sunucudaki ziyaretçilere 24 saat görünür. Örnek hikâyeler tanıtım amaçlıdır.</p>
     <form class="story-form">
       <label>Kullanıcı adın<input name="username" required maxlength="24" autocomplete="nickname" placeholder="Örn. ece.denizde"></label>

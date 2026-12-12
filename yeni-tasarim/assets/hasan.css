@@ -1,0 +1,28 @@
+.game-choice-intro { color: #566b6e; font-size: 14px; }
+.game-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.game-choice { text-align: left; display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid #c4d9db; background: #eef7f5; color: #123e49; cursor: pointer; font: inherit; overflow: hidden; }
+.game-choice strong { font-size: 17px; }
+.game-choice > span:not(:first-child) { font-size: 12px; line-height: 1.5; }
+.game-choice b { margin-top: auto; font-size: 14px; }
+.game-choice-art { width: 100%; height: 120px; background: #0789b7 url('./hasan-scene.webp') center 22% / cover; }
+.memory-symbol { display: grid; place-content: center; width: 100%; height: 120px; color: #f5d087; background: #073e50; font-size: 38px; line-height: 1; letter-spacing: 10px; }
+.hasan-game { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; padding: 0; margin: 0; border: 0; background: #005878; overflow: hidden; color: white; overscroll-behavior: none; touch-action: none; }
+.hasan-game::backdrop { background: #005878; }
+.hasan-scene,.hasan-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hasan-scene { object-fit: fill; }
+.hasan-canvas { touch-action: none; }
+.hasan-hud { position: absolute; top: max(14px,env(safe-area-inset-top)); left: 12px; right: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }
+.hasan-score { padding: 10px 16px; background: linear-gradient(#aa703b,#714018); border: 2px solid #e6b778; border-radius: 15px; font-size: 23px; font-weight: 800; box-shadow: 0 3px 0 #4a3214; }
+.hasan-timer { padding: 8px 14px; border: 2px solid #fff9; border-radius: 30px; background: #075077a6; font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.hasan-tools { display: flex; gap: 6px; pointer-events: auto; }
+.hasan-tools button { display: grid; place-items: center; width: 40px; height: 40px; border: 2px solid white; border-radius: 50%; background: #075077a6; color: white; font-size: 20px; cursor: pointer; }
+.hasan-notice { position: absolute; bottom: max(18px,env(safe-area-inset-bottom)); left: 10px; right: 10px; margin: 0; text-align: center; color: white; text-shadow: 0 2px 5px #00354d; font-weight: 700; font-size: 13px; pointer-events: none; }
+.hasan-overlay { position: absolute; inset: 0; background: #002e4966; display: grid; place-items: center; padding: 25px; }
+.hasan-overlay[hidden] { display: none; }
+.hasan-panel { width: min(100%,350px); text-align: center; padding: 28px 22px; background: #fff6df; color: #164153; border-radius: 22px; box-shadow: 0 12px 70px #00334a80; }
+.hasan-panel h2 { margin: 0 0 12px; font-family: Georgia,serif; font-size: 30px; }
+.hasan-panel p { font-size: 15px; line-height: 1.6; }
+.hasan-panel button { width: 100%; border: 0; border-radius: 30px; padding: 15px; background: #056580; color: white; font: inherit; font-weight: 750; cursor: pointer; margin-top: 8px; }
+.hasan-panel .hasan-secondary { background: transparent; color: #164153; border: 1px solid #8aabb6; }
+.hasan-game button:focus-visible { outline: 3px solid #ffda7c; outline-offset: 3px; }
+@media(min-aspect-ratio:1/1) { .hasan-scene { object-fit: cover; object-position: center 38%; opacity: .8; } }
