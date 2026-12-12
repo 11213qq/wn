@@ -813,7 +813,7 @@
   async function api(path, options = {}) {
     if (location.protocol === "file:") throw new Error("Bu özellik için siteyi sunucu adresinden açmalısın.");
     const controller = new AbortController();
-    const tid = setTimeout(() => controller.abort(), 14000);
+    const tid = setTimeout(() => controller.abort(), options.timeout || 14000);
     try {
       const res = await fetch(apiBase + path, { ...options, signal: controller.signal });
       const text = await res.text();
@@ -1118,7 +1118,7 @@
     },
     fortune() {
       showDialog("Kılçık Falı", `
-        <p class="game-choice-intro">Balığını bitir, tabaktaki kılçıkların fotoğrafını çek; Ege falcımız kılçıklarına baksın. Tamamen eğlence amaçlıdır. Fotoğraf yorum için Google Gemini’ye gönderilir.</p>
+        <p class="game-choice-intro">Balığını bitir, tabaktaki kılçıkların fotoğrafını çek; Ege falcımız kılçıklarına baksın. Tamamen eğlence amaçlıdır.</p>
         <form class="fal-form">
           <label class="fal-drop"><input type="file" accept="image/*" required aria-label="Kılçık fotoğrafı">
             <svg viewBox="0 0 80 32" aria-hidden="true"><path d="M3 17C20-3 43-2 65 16 43 35 20 34 3 17Zm62-1L78 3 72 17l6 12-13-13"/><path d="M22 9v16M30 7v20M38 8v18M46 10v14"/></svg>
@@ -1140,8 +1140,19 @@
         const btn = form.querySelector("button"); btn.disabled = true; st.className = "yy-status fal-result"; st.textContent = "Falcı kılçıklarına bakıyor…";
         try {
           const data = cached || await readPhoto(fileInput.files[0]);
-          const res = await post("/api/fortune", { image: data });
-          st.className = "yy-status fal-result ok"; st.textContent = res.reading || "Yorum alınamadı.";
+          let reading = "";
+          try {
+            const res = await api("/api/fortune", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image: data }), timeout: 9000 });
+            reading = res.reading || "";
+          } catch {}
+          if (!reading) {
+            if (!window.yerelFal) throw new Error("Falcı şu an ulaşılamıyor, birazdan tekrar dene.");
+            await new Promise(r => setTimeout(r, 900));
+            const local = await window.yerelFal(data);
+            if (!local.ok) { st.className = "yy-status fal-result err"; st.textContent = local.text; return; }
+            reading = local.text;
+          }
+          st.className = "yy-status fal-result ok"; st.textContent = reading;
         } catch (err) { st.className = "yy-status fal-result err"; st.textContent = err.message; }
         finally { btn.disabled = false; }
       };
