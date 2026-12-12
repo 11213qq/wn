@@ -1,0 +1,56 @@
+/* Viewport-sized welcome screen, independent of the scrollable menu. */
+body.page-home { height: 100svh; height: 100dvh; overflow: hidden !important; overscroll-behavior: none; background: #111b20; }
+.launch { position: relative; isolation: isolate; height: 100%; display: grid; grid-template-rows: auto 1fr auto; color: #fff; padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); text-align: center; }
+.launch-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.launch::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(3,30,37,.44), rgba(3,30,37,.12) 45%, rgba(3,30,37,.25)); }
+.launch-brand { display: grid; justify-items: center; gap: 12px; }
+.launch-brand img { width: 160px; height: auto; filter: brightness(0) invert(1); }
+.launch-brand span, .launch-eyebrow { font-size: 10px; letter-spacing: .2em; font-weight: 600; }
+.launch-brand span { opacity: .7; }
+.launch-content { align-self: center; width: min(100%, 650px); justify-self: center; padding-block: 20px; }
+.launch-eyebrow { color: #f4cb78; margin: 0 0 16px; }
+.launch h1 { color: #fff; font-family: 'Fraunces', Georgia, serif; font-size: clamp(36px, 6vw, 76px); line-height: 1.06; letter-spacing: -.04em; margin: 0; }
+.launch-intro { font-size: clamp(14px, 2vw, 17px); line-height: 1.6; color: #e4e6e5; margin: 20px 0 28px; }
+.launch-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: min(100%, 520px); margin-inline: auto; }
+.launch-button { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 70px; padding: 20px 25px; font: inherit; font-size: 19px; font-weight: 750; text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: background .18s, transform .18s; }
+.launch-button span { font-size: 27px; font-weight: 400; }
+.launch-menu { color: #171d20; background: #f4cb78; }
+.launch-wheel { color: #fff; background: rgba(14,26,31,.72); border-color: #aab4b8; }
+.launch-menu:hover { background: #ffda91; }
+.launch-wheel:hover { background: #34464e; }
+.launch-button:focus-visible { outline: 3px solid white; outline-offset: 5px; }
+.launch-footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 24px; font-size: 11px; color: #cad0d2; }
+.nutrition-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 8px; }
+.nutrition-grid span { padding: 12px 8px; background: #eeeae2; display: grid; font-size: 12px; }
+.nutrition-grid strong { font-size: 21px; color: #17242a; }
+.nutrition-note { display: block; margin-top: 9px; line-height: 1.5; }
+.yy-wheel-wrap { width: min(290px, 100%, 42dvh); }
+.yy-dialog { overscroll-behavior: contain; }
+@media (max-width: 600px) {
+  .launch-actions { grid-template-columns: 1fr; max-width: 340px; gap: 12px; }
+  .launch-button { min-height: 66px; font-size: 21px; }
+  .launch-photo { object-position: 62% center; }
+  .launch-brand img { width: 144px; }
+  .launch-footer { flex-direction: column; gap: 4px; }
+  .menu-controls { min-width: 0; }
+  .menu-controls > *, .search-box { min-width: 0; max-width: 100%; }
+  #menu-filters { flex-wrap: wrap; overflow: visible; gap: 6px 16px; }
+  #menu-filters .home-tab { padding-block: 10px; font-size: 13px; }
+  .yy-dialog { padding: 18px; }
+}
+@media (max-height: 580px) {
+  .launch { padding-block: 12px; }
+  .launch-brand { gap: 5px; }
+  .launch-brand img { width: 115px; }
+  .launch-content { padding-block: 10px; }
+  .launch h1 { font-size: clamp(27px, 6vh, 40px); }
+  .launch-eyebrow { margin-bottom: 8px; }
+  .launch-intro { margin: 10px 0 14px; font-size: 12px; }
+  .launch-actions { max-width: 480px; }
+  .launch-button { min-height: 48px; padding: 10px 16px; font-size: 16px; }
+  .launch-footer { font-size: 10px; }
+}
+@media (max-height: 580px) and (orientation: landscape) {
+  .launch-actions { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .launch-button { transition: none; } }

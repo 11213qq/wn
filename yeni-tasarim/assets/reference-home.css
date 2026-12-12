@@ -1,0 +1,83 @@
+/* Composition follows the supplied restaurant reference; controls remain native HTML. */
+.launch { padding: 0; display: block; background: #003d4b; color: #f7efdf; }
+.launch-photo { width: 100%; height: 100%; object-fit: fill; object-position: center; }
+.launch::before { display: none; }
+.launch-top { position: absolute; inset: 0 0 auto; width: 100%; height: 24%; }
+.launch-brand { position: absolute; top: max(22px,env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: 44%; gap: 3px; }
+.launch-brand .brand-wave { width: 50%; height: 18px; margin-bottom: 0; }
+.launch-brand img { width: 100%; max-width: 230px; filter: brightness(0) invert(.95); }
+.launch-brand span { color: #fff4dd; opacity: 1; font-size: clamp(7px,1.8vw,11px); letter-spacing: .36em; white-space: nowrap; }
+.corner-story { position: absolute; top: max(36px,env(safe-area-inset-top)); left: 5%; display: grid; justify-items: center; gap: 3px; padding: 0; background: transparent; color: #f7efdf; border: 0; cursor: pointer; min-width: 44px; min-height: 44px; font: inherit; }
+.corner-story svg { width: 25px; height: 25px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+.corner-story span { font-size: 8px; line-height: 1.3; }
+.social-section { position: absolute; top: 13.4dvh; left: 5%; right: 5%; margin: 0; border: 0; padding: 0; }
+.social-heading { display: none; }
+.social-stories { gap: 12px; justify-content: space-between; padding: 2px; }
+.social-story { flex: 0 0 calc((100% - 48px)/5); gap: 5px; }
+.social-story > span:last-child { font-size: 8px; width: 100%; max-width: 64px; text-shadow: 0 1px 4px #00313e; }
+.story-ring { position: relative; width: 100%; height: auto; aspect-ratio: 1; padding: 3px; background: linear-gradient(35deg,#ffc552,#f54563,#bd30a1); border: 0; border-radius: 50%; }
+.story-ring img { width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; border: 0; border-radius: 50%; }
+.social-add .story-ring { background: transparent; padding: 3px; }
+.social-add .story-ring img { filter: brightness(.85); }
+.social-add .story-plus { position: absolute; right: -1px; bottom: 0; width: 22px; height: 22px; display: grid; place-items: center; border: 2px solid #003d4b; border-radius: 50%; background: #149fe5; color: white; font-size: 20px; line-height: 1; font-weight: 500; }
+.launch-content { position: absolute; left: 50%; transform: translateX(-50%); top: 47.7%; width: 67%; padding: 0; }
+.launch-content > h1,.launch-eyebrow,.launch-intro { display: none; }
+.launch-actions { display: grid; grid-template-columns: 1fr; gap: 16px; width: 100%; max-width: none; margin: 0; }
+.launch-button { border-radius: 999px; min-height: 0; height: 8.1dvh; padding: 0 8%; gap: 10px; justify-content: center; font-size: clamp(18px,5.1vw,29px); font-weight: 700; white-space: nowrap; letter-spacing: -.03em; }
+.launch-menu { background: #eee7d7; color: #003d4b; border: 1px solid #fff6e5; box-shadow: inset 0 0 20px #fff8e545; }
+.launch-menu:hover { background: #fff2d7; }
+.launch-menu span { font-size: 29px; margin-left: auto; }
+.launch-wheel { background: #00465555; color: #fff2df; border: 1.5px solid #fff2df; }
+.launch-wheel svg { width: 29px; height: 29px; fill: none; stroke: currentColor; stroke-width: 1.5; flex-shrink: 0; }
+.launch-wheel:hover { background: #075968; }
+.launch-footer { position: absolute; left: 4.3%; right: 4.3%; bottom: max(4.8%,env(safe-area-inset-bottom)); height: 13.5%; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0; border: 1px solid #fff; border-radius: 36px; background: #fff; padding: 14px 8px; }
+.launch-footer button { display: flex; flex-direction: column; gap: 7px; justify-content: center; align-items: center; background: none; border: 0; color: #000; font: inherit; font-size: clamp(12px,3.2vw,18px); line-height: 1.15; cursor: pointer; }
+.launch-footer button + button { border-left: 1px solid #dedede; }
+.launch-footer svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.launch-footer button:hover { color: #000; background: #f1f1f1; border-radius: 12px; }
+.home-indicator { position: absolute; bottom: max(1.9%,env(safe-area-inset-bottom)); left: 38%; width: 24%; height: 4px; border-radius: 9px; background: #fff9ed; }
+.rating-stars { display: flex; justify-content: center; gap: 8px; margin: 18px 0; }
+.rating-stars button { background: none; border: 0; font-size: 32px; color: #607e84; cursor: pointer; }
+.rating-stars button[aria-pressed=true] { color: #b17616; }
+@media(min-width:700px) and (orientation:portrait) {
+  .launch-content { width: 60%; }
+  .social-section { left: 12%; right: 12%; }
+  .social-story { max-width: 100px; }
+}
+@media(min-width:700px) and (orientation:landscape) {
+  .launch { max-width: 540px; margin-inline: auto; box-shadow: 0 0 120px #0005; }
+  body.page-home { background: #032f3a; }
+  .launch-brand { top: 16px; width: 37%; }
+  .launch-brand .brand-wave { height: 18px; }
+  .social-section { top: 14dvh; }
+  .social-stories { justify-content: space-between; }
+  .social-story { max-width: 76px; }
+  .launch-button { font-size: 23px; }
+  .launch-footer { font-size: 15px; }
+}
+@media(max-height:600px) {
+  .launch-brand { top: 12px; gap: 3px; width: 42%; }
+  .launch-brand .brand-wave { height: 15px; }
+  .launch-brand span { font-size: 7px; }
+  .social-section { top: 14dvh; }
+  .launch-actions { gap: 10px; }
+  .launch-button { font-size: 18px; min-height: 44px; }
+  .launch-wheel svg { width: 24px; height: 24px; }
+  .launch-footer { border-radius: 25px; padding: 6px; }
+  .launch-footer svg { width: 25px; height: 25px; }
+  .launch-footer button { font-size: 11px; gap: 3px; }
+  .corner-story { top: 24px; }
+}
+@media(max-height:450px) and (orientation:landscape) {
+  .launch { max-width: none; }
+  .launch-top { width: 40%; height: 100%; }
+  .launch-brand { display: grid; top: 16px; width: 48%; }
+  .social-section { top: 43%; left: 8%; right: 8%; }
+  .social-story { max-width: 44px; }
+  .social-story > span:last-child { display: none; }
+  .corner-story { left: 4%; top: 20px; }
+  .launch-content { top: 22%; left: 70%; width: 44%; }
+  .launch-footer { left: 47%; right: 3%; height: 24%; bottom: 8%; }
+  .launch-actions { margin: 0; }
+  .launch-photo { object-fit: cover; }
+}
