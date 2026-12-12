@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#0b2d48">
+  <title>Yiyingari · Tezgâh Yönetimi</title>
+  <link rel="icon" href="./assets/logo.png">
+  <link rel="stylesheet" href="./assets/fonts.css">
+  <style>
+    :root {
+      --ink: #0b2d48;
+      --ink-2: #124168;
+      --paper: #f7f2e8;
+      --surface: #fdfbf7;
+      --accent: #c24328;
+      --accent-hover: #9e321a;
+      --sea: #e3eff6;
+      --ok: #137356;
+      --line: rgba(11, 45, 72, 0.16);
+      --muted: #4b6172;
+      --display: "Fraunces", Georgia, serif;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    [hidden] { display: none !important; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    /* Login Gate */
+    .gate {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: linear-gradient(140deg, #072238 0%, #0d3659 55%, #154a75 100%);
+    }
+    .gate-card {
+      width: min(400px, 100%);
+      padding: 32px 28px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 24px 60px rgba(4, 16, 28, 0.45);
+    }
+    .gate-card img { width: 128px; display: block; margin-bottom: 18px; }
+    .gate-card h1 {
+      font-family: var(--display);
+      font-size: 28px;
+      margin: 0 0 6px;
+      line-height: 1.1;
+    }
+    .gate-card p { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+    .field { display: grid; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 13px; font-weight: 700; }
+    .field input {
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-size: 16px;
+    }
+    .field input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      transition: background 0.16s, border-color 0.16s, transform 0.16s;
+    }
+    .btn:hover:not(:disabled) { background: var(--sea); border-color: var(--ink); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
+    .btn-dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .btn-dark:hover:not(:disabled) { background: var(--ink-2); color: #fff; }
+
+    .msg {
+      margin: 12px 0 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      min-height: 1.4em;
+    }
+    .msg.err { color: var(--accent); }
+    .msg.ok { color: var(--ok); }
+
+    /* Panel Layout */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--ink);
+      color: var(--paper);
+      border-bottom: 2px solid #e4a93b;
+    }
+    .wrap { width: min(1020px, 100% - 32px); margin-inline: auto; }
+    .topbar-inner {
+      min-height: 64px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-block: 10px;
+    }
+    .topbar h1 {
+      font-family: var(--display);
+      font-size: 22px;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill-tag {
+      font-family: var(--sans);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(228, 169, 59, 0.2);
+      color: #f6c373;
+      border: 1px solid rgba(228, 169, 59, 0.45);
+    }
+    .topbar-actions { display: flex; gap: 8px; align-items: center; }
+    .topbar .btn { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.28); color: #fff; min-height: 38px; padding: 0 14px; font-size: 13px; }
+    .topbar .btn:hover { background: rgba(255, 255, 255, 0.2); border-color: #f6c373; }
+
+    main { padding: 24px 0 110px; }
+
+    /* Bulk Tools */
+    .bulk-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      margin-bottom: 22px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+    .bulk-bar strong { font-size: 14px; display: block; }
+    .bulk-bar small { font-size: 12.5px; color: var(--muted); }
+    .bulk-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .bulk-btns .btn { min-height: 36px; padding: 0 12px; font-size: 13px; }
+
+    /* Category Groups */
+    .cat-section { margin-bottom: 24px; }
+    .cat-title {
+      font-family: var(--display);
+      font-size: 22px;
+      margin: 0 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1.5px solid var(--line);
+    }
+    .rows { display: grid; gap: 10px; }
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+    .row.changed { border-color: var(--accent); background: #fff9f7; }
+    .row.soldout { opacity: 0.68; }
+    .row-name { font-weight: 800; font-size: 15.5px; }
+    .row-old { font-size: 12px; color: var(--muted); display: block; }
+
+    .price-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .step-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .step-btn:hover { background: var(--sea); border-color: var(--ink); }
+    .price-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      border: 1.5px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 0 8px 0 4px;
+    }
+    .price-input-wrap:focus-within { border-color: var(--accent); }
+    .price-input-wrap input {
+      width: 74px;
+      height: 34px;
+      border: 0;
+      background: transparent;
+      text-align: right;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--ink);
+      outline: none;
+    }
+    .price-input-wrap span { font-weight: 800; color: var(--accent); margin-left: 4px; }
+
+    .stock-btn {
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ok);
+      background: #e9f6f0;
+      color: var(--ok);
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .stock-btn.off {
+      border-color: var(--accent);
+      background: #fdebe8;
+      color: var(--accent);
+    }
+
+    /* Sticky Save Dock */
+    .save-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translate(-50%, 150%);
+      width: min(560px, calc(100% - 28px));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px 12px 20px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      box-shadow: 0 16px 40px rgba(4, 16, 28, 0.38);
+      transition: transform 0.25s ease;
+      z-index: 30;
+    }
+    .save-dock.show { transform: translate(-50%, 0); }
+    .save-dock span { font-size: 14px; font-weight: 700; }
+
+    @media (max-width: 680px) {
+      .row { grid-template-columns: 1fr auto; gap: 10px; }
+      .price-ctrl { grid-column: 1 / -1; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN GATE -->
+<section id="gate" class="gate">
+  <div class="gate-card">
+    <img src="./assets/logo.png" alt="Yiyingari" width="224" height="62">
+    <h1>Tezgâh Yönetimi</h1>
+    <p>Fiyat ve stok düzenlemek için işletme şifresini girin.</p>
+    <form id="login-form">
+      <div class="field">
+        <label for="pw">İşletme Şifresi</label>
+        <input id="pw" name="password" type="password" autocomplete="current-password" required placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary" type="submit" id="login-btn" style="width:100%">Giriş Yap</button>
+      <p class="msg" id="login-msg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<!-- OWNER PANEL -->
+<div id="panel" hidden>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <h1>Yiyingari <span class="pill-tag">Fiyat &amp; Stok</span></h1>
+      <div class="topbar-actions">
+        <a class="btn" href="/" target="_blank" rel="noopener">Siteyi Gör ↗</a>
+        <button class="btn" type="button" id="logout-btn">Çıkış Yap</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="bulk-bar">
+      <div>
+        <strong>Hızlı Toplu Güncelleme</strong>
+        <small>Tüm ürünlere tek tıkla zam/indirim uygula, sonra aşağıdan kaydet.</small>
+      </div>
+      <div class="bulk-btns">
+        <button class="btn" type="button" data-bulk-add="10">+10 ₺</button>
+        <button class="btn" type="button" data-bulk-add="20">+20 ₺</button>
+        <button class="btn" type="button" data-bulk-pct="10">+%10</button>
+        <button class="btn" type="button" id="revert-btn">Değişiklikleri Geri Al</button>
+      </div>
+    </div>
+
+    <p class="msg" id="panel-msg" role="status" style="margin:0 0 14px"></p>
+    <div id="editor"></div>
+  </main>
+
+  <div class="save-dock" id="save-dock">
+    <span id="dirty-text">Değişiklik var</span>
+    <button class="btn btn-primary" type="button" id="save-btn">Değişiklikleri Kaydet</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const TOKEN_KEY = 'yiyingari.adminToken';
+  let token = sessionStorage.getItem(TOKEN_KEY) || '';
+  let original = [];
+  let draft = [];
+
+  async function req(path, options = {}) {
+    const headers = { ...(options.headers || {}) };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+    const res = await fetch(path, { ...options, headers });
+    const text = await res.text();
+    let data = {};
+    try { data = text ? JSON.parse(text) : {}; } catch {}
+    if (!res.ok) throw new Error(data.error || 'İşlem başarısız.');
+    return data;
+  }
+
+  function dirtyCount() {
+    let n = 0;
+    for (let i = 0; i < draft.length; i++) {
+      if (draft[i].price !== original[i].price || draft[i].available !== original[i].available) n++;
+    }
+    return n;
+  }
+
+  function updateDock() {
+    const n = dirtyCount();
+    $('dirty-text').textContent = n === 1 ? '1 üründe değişiklik var' : `${n} üründe değişiklik var`;
+    $('save-dock').classList.toggle('show', n > 0);
+  }
+
+  function renderEditor() {
+    const cats = [...new Set(draft.map(x => x.cat))];
+    $('editor').innerHTML = cats.map(cat => {
+      const list = draft.filter(x => x.cat === cat);
+      return `
+        <section class="cat-section">
+          <h2 class="cat-title">${cat}</h2>
+          <div class="rows">
+            ${list.map(item => {
+              const orig = original.find(o => o.id === item.id);
+              const isChanged = orig && (orig.price !== item.price || orig.available !== item.available);
+              return `
+                <div class="row${isChanged ? ' changed' : ''}${!item.available ? ' soldout' : ''}" data-id="${item.id}">
+                  <div>
+                    <span class="row-name">${item.name}</span>
+                    <span class="row-old">${isChanged ? `Eski: ${orig.price} ₺` : 'Kayıtlı fiyat'}</span>
+                  </div>
+                  <button class="stock-btn${item.available ? '' : ' off'}" type="button" data-toggle="${item.id}">
+                    ${item.available ? 'Mevcut' : 'Tükendi'}
+                  </button>
+                  <div class="price-ctrl">
+                    <button class="step-btn" type="button" data-step="${item.id}" data-delta="-10">−10</button>
+                    <label class="price-input-wrap">
+                      <input type="number" min="10" max="50000" step="5" value="${item.price}" data-price="${item.id}" aria-label="${item.name} fiyatı">
+                      <span>₺</span>
+                    </label>
+                    <button class="step-btn" type="button" data-step="${item.id}" data-delta="10">+10</button>
+                    <button class="step-btn" type="button" data-step="${item.id}" data-delta="20">+20</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }).join('');
+    updateDock();
+  }
+
+  async function loadPrices() {
+    const data = await req('/api/prices');
+    original = data.items.map(x => ({ ...x }));
+    draft = data.items.map(x => ({ ...x }));
+    renderEditor();
+  }
+
+  async function openPanel() {
+    $('gate').hidden = true;
+    $('panel').hidden = false;
+    $('panel-msg').textContent = '';
+    await loadPrices();
+  }
+
+  function showGate(msg = '') {
+    token = '';
+    sessionStorage.removeItem(TOKEN_KEY);
+    $('panel').hidden = true;
+    $('gate').hidden = false;
+    $('pw').value = '';
+    $('login-msg').className = msg ? 'msg err' : 'msg';
+    $('login-msg').textContent = msg;
+    $('pw').focus();
+  }
+
+  $('login-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('login-btn');
+    const msg = $('login-msg');
+    btn.disabled = true;
+    msg.className = 'msg';
+    msg.textContent = 'Kontrol ediliyor…';
+    try {
+      const res = await req('/api/admin/login', {
+        method: 'POST',
+        body: JSON.stringify({ password: $('pw').value }),
+      });
+      token = res.token;
+      sessionStorage.setItem(TOKEN_KEY, token);
+      await openPanel();
+    } catch (err) {
+      msg.className = 'msg err';
+      msg.textContent = err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('logout-btn').addEventListener('click', async () => {
+    try { await req('/api/admin/logout', { method: 'POST' }); } catch {}
+    showGate();
+  });
+
+  $('editor').addEventListener('click', e => {
+    const toggle = e.target.closest('[data-toggle]');
+    if (toggle) {
+      const id = Number(toggle.dataset.toggle);
+      const item = draft.find(x => x.id === id);
+      if (item) { item.available = !item.available; renderEditor(); }
+      return;
+    }
+    const step = e.target.closest('[data-step]');
+    if (step) {
+      const id = Number(step.dataset.step);
+      const delta = Number(step.dataset.delta);
+      const item = draft.find(x => x.id === id);
+      if (item) {
+        item.price = Math.max(10, Math.min(50000, item.price + delta));
+        renderEditor();
+      }
+    }
+  });
+
+  $('editor').addEventListener('input', e => {
+    const input = e.target.closest('[data-price]');
+    if (!input) return;
+    const id = Number(input.dataset.price);
+    const val = Math.round(Number(input.value));
+    const item = draft.find(x => x.id === id);
+    if (item && Number.isFinite(val)) {
+      item.price = val;
+      updateDock();
+    }
+  });
+
+  document.querySelectorAll('[data-bulk-add]').forEach(b => b.addEventListener('click', () => {
+    const add = Number(b.dataset.bulkAdd);
+    draft.forEach(x => { x.price = Math.min(50000, x.price + add); });
+    renderEditor();
+  }));
+
+  document.querySelectorAll('[data-bulk-pct]').forEach(b => b.addEventListener('click', () => {
+    const pct = Number(b.dataset.bulkPct);
+    draft.forEach(x => { x.price = Math.round((x.price * (1 + pct / 100)) / 5) * 5; });
+    renderEditor();
+  }));
+
+  $('revert-btn').addEventListener('click', () => {
+    draft = original.map(x => ({ ...x }));
+    renderEditor();
+    $('panel-msg').className = 'msg';
+    $('panel-msg').textContent = 'Değişiklikler geri alındı.';
+  });
+
+  $('save-btn').addEventListener('click', async () => {
+    const btn = $('save-btn');
+    const msg = $('panel-msg');
+    btn.disabled = true;
+    msg.className = 'msg';
+    msg.textContent = 'Kaydediliyor…';
+    try {
+      await req('/api/admin/prices', {
+        method: 'PUT',
+        body: JSON.stringify({ items: draft.map(({ id, price, available }) => ({ id, price, available })) }),
+      });
+      await loadPrices();
+      msg.className = 'msg ok';
+      msg.textContent = '✓ Fiyatlar güncellendi! Ana sitede anında yayında.';
+    } catch (err) {
+      if (/Yetkisiz|Oturum/i.test(err.message)) return showGate(err.message);
+      msg.className = 'msg err';
+      msg.textContent = err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  /* Verify existing session on reload */
+  if (token) {
+    req('/api/admin/me').then(openPanel).catch(() => showGate());
+  } else {
+    $('pw').focus();
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "yiyingari-balik-ekmek",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Yiyingari Balık Ekmek web sitesi, dijital menü, canlı fiyat API'si ve güvenli yönetim paneli.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}
