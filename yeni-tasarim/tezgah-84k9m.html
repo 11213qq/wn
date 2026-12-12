@@ -4,295 +4,320 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow,noarchive">
-  <meta name="theme-color" content="#0b2d48">
-  <title>Yiyingari · Tezgâh Yönetimi</title>
+  <meta name="theme-color" content="#1e293b">
+  <title>Yiyingari Admin</title>
   <link rel="icon" href="./assets/logo.png">
-  <link rel="stylesheet" href="./assets/fonts.css">
   <style>
     :root {
-      --ink: #0b2d48;
-      --ink-2: #124168;
-      --paper: #f7f2e8;
-      --surface: #fdfbf7;
-      --accent: #c24328;
-      --accent-hover: #9e321a;
-      --sea: #e3eff6;
-      --ok: #137356;
-      --line: rgba(11, 45, 72, 0.16);
-      --muted: #4b6172;
-      --display: "Fraunces", Georgia, serif;
-      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --sidebar: #1e293b;
+      --sidebar-hover: #334155;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --line-strong: #cbd5e1;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --yellow-bg: #fefce8;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
     *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100dvh;
-      background: var(--paper);
+      background: var(--bg);
       color: var(--ink);
-      font-family: var(--sans);
-      font-size: 15px;
+      font-family: var(--font);
+      font-size: 14px;
       line-height: 1.5;
     }
     [hidden] { display: none !important; }
-    button, input { font: inherit; }
+    button, input, select { font: inherit; }
     button { cursor: pointer; }
 
-    /* Login Gate */
+    /* Classic Login Screen */
     .gate {
       min-height: 100dvh;
       display: grid;
       place-items: center;
       padding: 20px;
-      background: linear-gradient(140deg, #072238 0%, #0d3659 55%, #154a75 100%);
+      background: var(--bg);
     }
     .gate-card {
-      width: min(400px, 100%);
-      padding: 32px 28px;
-      border-radius: 18px;
+      width: min(380px, 100%);
+      padding: 28px;
       background: var(--surface);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      box-shadow: 0 24px 60px rgba(4, 16, 28, 0.45);
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
     }
-    .gate-card img { width: 128px; display: block; margin-bottom: 18px; }
-    .gate-card h1 {
-      font-family: var(--display);
-      font-size: 28px;
-      margin: 0 0 6px;
-      line-height: 1.1;
+    .gate-head {
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line);
     }
-    .gate-card p { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+    .gate-head h1 { margin: 0 0 4px; font-size: 20px; font-weight: 600; }
+    .gate-head p { margin: 0; font-size: 13px; color: var(--muted); }
     .field { display: grid; gap: 6px; margin-bottom: 14px; }
-    .field label { font-size: 13px; font-weight: 700; }
+    .field label { font-size: 13px; font-weight: 600; color: var(--ink); }
     .field input {
-      height: 46px;
-      padding: 0 14px;
-      border-radius: 10px;
-      border: 1.5px solid var(--line);
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
       background: #fff;
       color: var(--ink);
-      font-size: 16px;
+      font-size: 14px;
     }
-    .field input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .field input:focus { outline: 2px solid rgba(37, 99, 235, 0.25); border-color: var(--blue); }
 
+    /* Classic Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      min-height: 44px;
-      padding: 0 18px;
-      border-radius: 999px;
-      border: 1.5px solid var(--line);
-      background: #fff;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 4px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
       color: var(--ink);
-      font-weight: 700;
-      font-size: 14px;
+      font-size: 13px;
+      font-weight: 500;
       text-decoration: none;
-      transition: background 0.16s, border-color 0.16s, transform 0.16s;
+      white-space: nowrap;
     }
-    .btn:hover:not(:disabled) { background: var(--sea); border-color: var(--ink); transform: translateY(-1px); }
+    .btn:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
+      background: var(--blue);
+      border-color: var(--blue);
       color: #fff;
     }
-    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
-    .btn-dark { background: var(--ink); border-color: var(--ink); color: #fff; }
-    .btn-dark:hover:not(:disabled) { background: var(--ink-2); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--blue-hover); border-color: var(--blue-hover); color: #fff; }
+    .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; }
 
-    .msg {
-      margin: 12px 0 0;
-      font-size: 13.5px;
-      font-weight: 700;
-      min-height: 1.4em;
+    .msg { margin: 10px 0 0; font-size: 13px; font-weight: 500; min-height: 1.4em; }
+    .msg.err { color: var(--red); }
+    .msg.ok { color: var(--green); }
+
+    /* Classic Admin Shell: Left Sidebar + Right Main */
+    .shell {
+      min-height: 100dvh;
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
     }
-    .msg.err { color: var(--accent); }
-    .msg.ok { color: var(--ok); }
+    .sidebar {
+      background: var(--sidebar);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px;
+    }
+    .sb-brand {
+      padding: 4px 10px 16px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .sb-brand strong { display: block; font-size: 16px; color: #fff; }
+    .sb-brand span { font-size: 12px; color: #94a3b8; }
+    .sb-nav { display: grid; gap: 4px; }
+    .sb-link {
+      display: flex;
+      align-items: center;
+      padding: 9px 12px;
+      border-radius: 4px;
+      border: 0;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 13.5px;
+      font-weight: 500;
+      text-decoration: none;
+      text-align: left;
+    }
+    .sb-link:hover { background: var(--sidebar-hover); color: #fff; }
+    .sb-link.active { background: var(--blue); color: #fff; }
+    .sb-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
 
-    /* Panel Layout */
+    /* Main Area */
+    .main-col { display: flex; flex-direction: column; min-width: 0; }
     .topbar {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: var(--ink);
-      color: var(--paper);
-      border-bottom: 2px solid #e4a93b;
-    }
-    .wrap { width: min(1020px, 100% - 32px); margin-inline: auto; }
-    .topbar-inner {
-      min-height: 64px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding-block: 10px;
+      padding: 12px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
     }
-    .topbar h1 {
-      font-family: var(--display);
-      font-size: 22px;
-      margin: 0;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .pill-tag {
-      font-family: var(--sans);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(228, 169, 59, 0.2);
-      color: #f6c373;
-      border: 1px solid rgba(228, 169, 59, 0.45);
-    }
+    .topbar h1 { margin: 0; font-size: 17px; font-weight: 600; }
     .topbar-actions { display: flex; gap: 8px; align-items: center; }
-    .topbar .btn { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.28); color: #fff; min-height: 38px; padding: 0 14px; font-size: 13px; }
-    .topbar .btn:hover { background: rgba(255, 255, 255, 0.2); border-color: #f6c373; }
 
-    main { padding: 24px 0 110px; }
+    .content { padding: 20px 24px 48px; }
 
-    /* Bulk Tools */
-    .bulk-bar {
+    /* Classic Stat Cards */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat {
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .stat-val { font-size: 22px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    /* Classic Table Box */
+    .box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .box-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 16px 18px;
-      margin-bottom: 22px;
-      border-radius: 14px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-    }
-    .bulk-bar strong { font-size: 14px; display: block; }
-    .bulk-bar small { font-size: 12.5px; color: var(--muted); }
-    .bulk-btns { display: flex; flex-wrap: wrap; gap: 6px; }
-    .bulk-btns .btn { min-height: 36px; padding: 0 12px; font-size: 13px; }
-
-    /* Category Groups */
-    .cat-section { margin-bottom: 24px; }
-    .cat-title {
-      font-family: var(--display);
-      font-size: 22px;
-      margin: 0 0 10px;
-      padding-bottom: 6px;
-      border-bottom: 1.5px solid var(--line);
-    }
-    .rows { display: grid; gap: 10px; }
-    .row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto;
-      gap: 12px;
-      align-items: center;
+      gap: 10px;
       padding: 12px 16px;
-      border-radius: 12px;
-      background: var(--surface);
-      border: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: #f8fafc;
     }
-    .row.changed { border-color: var(--accent); background: #fff9f7; }
-    .row.soldout { opacity: 0.68; }
-    .row-name { font-weight: 800; font-size: 15.5px; }
-    .row-old { font-size: 12px; color: var(--muted); display: block; }
-
-    .price-ctrl {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .step-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: var(--paper);
-      color: var(--ink);
-      font-weight: 800;
+    .box-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .box-filters input, .box-filters select {
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      background: #fff;
       font-size: 13px;
+      color: var(--ink);
     }
-    .step-btn:hover { background: var(--sea); border-color: var(--ink); }
+    .bulk-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .bulk-label { font-size: 12px; color: var(--muted); margin-right: 4px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 640px; }
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+    th {
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    tbody tr:hover { background: #f8fafc; }
+    tbody tr.changed { background: var(--yellow-bg); }
+    tbody tr.soldout td:nth-child(2) { color: var(--muted); text-decoration: line-through; }
+
+    .item-name { font-weight: 600; }
+    .item-diff { display: block; font-size: 11.5px; color: var(--muted); }
+    .cat-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 12px;
+    }
+
+    .stock-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 4px;
+      border: 1px solid #86efac;
+      background: var(--green-bg);
+      color: #166534;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .stock-btn.off {
+      border-color: #fca5a5;
+      background: var(--red-bg);
+      color: #991b1b;
+    }
+
+    .price-ctrl { display: inline-flex; align-items: center; gap: 4px; }
+    .step-btn {
+      height: 30px;
+      padding: 0 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      background: #f8fafc;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .step-btn:hover { background: #e2e8f0; }
     .price-input-wrap {
       display: inline-flex;
       align-items: center;
-      border: 1.5px solid var(--line);
-      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
       background: #fff;
       padding: 0 8px 0 4px;
     }
-    .price-input-wrap:focus-within { border-color: var(--accent); }
+    .price-input-wrap:focus-within { border-color: var(--blue); }
     .price-input-wrap input {
-      width: 74px;
-      height: 34px;
+      width: 68px;
+      height: 28px;
       border: 0;
       background: transparent;
       text-align: right;
-      font-weight: 800;
-      font-size: 16px;
+      font-weight: 600;
+      font-size: 14px;
       color: var(--ink);
       outline: none;
+      font-variant-numeric: tabular-nums;
     }
-    .price-input-wrap span { font-weight: 800; color: var(--accent); margin-left: 4px; }
+    .price-input-wrap span { color: var(--muted); font-size: 13px; margin-left: 4px; }
 
-    .stock-btn {
-      min-height: 34px;
-      padding: 0 12px;
-      border-radius: 999px;
-      border: 1.5px solid var(--ok);
-      background: #e9f6f0;
-      color: var(--ok);
-      font-size: 12.5px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-    .stock-btn.off {
-      border-color: var(--accent);
-      background: #fdebe8;
-      color: var(--accent);
-    }
-
-    /* Sticky Save Dock */
-    .save-dock {
-      position: fixed;
-      left: 50%;
-      bottom: 18px;
-      transform: translate(-50%, 150%);
-      width: min(560px, calc(100% - 28px));
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 14px 12px 20px;
-      border-radius: 999px;
-      background: var(--ink);
-      color: #fff;
-      box-shadow: 0 16px 40px rgba(4, 16, 28, 0.38);
-      transition: transform 0.25s ease;
-      z-index: 30;
-    }
-    .save-dock.show { transform: translate(-50%, 0); }
-    .save-dock span { font-size: 14px; font-weight: 700; }
-
-    @media (max-width: 680px) {
-      .row { grid-template-columns: 1fr auto; gap: 10px; }
-      .price-ctrl { grid-column: 1 / -1; justify-content: space-between; }
+    @media (max-width: 860px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { flex-direction: row; align-items: center; justify-content: space-between; padding: 12px 16px; gap: 12px; }
+      .sb-brand { padding: 0; margin: 0; border: 0; }
+      .sb-brand span { display: none; }
+      .sb-nav { display: flex; gap: 6px; }
+      .sb-foot { margin: 0; padding: 0; border: 0; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .topbar, .content { padding-inline: 16px; }
     }
   </style>
 </head>
 <body>
 
-<!-- LOGIN GATE -->
+<!-- CLASSIC LOGIN -->
 <section id="gate" class="gate">
   <div class="gate-card">
-    <img src="./assets/logo.png" alt="Yiyingari" width="224" height="62">
-    <h1>Tezgâh Yönetimi</h1>
-    <p>Fiyat ve stok düzenlemek için işletme şifresini girin.</p>
+    <div class="gate-head">
+      <h1>Yiyingari Admin</h1>
+      <p>Yönetim paneline erişmek için şifrenizi girin.</p>
+    </div>
     <form id="login-form">
       <div class="field">
-        <label for="pw">İşletme Şifresi</label>
-        <input id="pw" name="password" type="password" autocomplete="current-password" required placeholder="••••••••">
+        <label for="pw">Yönetici Şifresi</label>
+        <input id="pw" name="password" type="password" autocomplete="current-password" required placeholder="Şifre">
       </div>
       <button class="btn btn-primary" type="submit" id="login-btn" style="width:100%">Giriş Yap</button>
       <p class="msg" id="login-msg" role="status"></p>
@@ -300,39 +325,73 @@
   </div>
 </section>
 
-<!-- OWNER PANEL -->
-<div id="panel" hidden>
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <h1>Yiyingari <span class="pill-tag">Fiyat &amp; Stok</span></h1>
+<!-- CLASSIC ADMIN DASHBOARD -->
+<div id="panel" class="shell" hidden>
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <strong>Yiyingari</strong>
+      <span>Yönetim Paneli</span>
+    </div>
+    <nav class="sb-nav">
+      <a class="sb-link active" href="#fiyatlar">Fiyat &amp; Stok</a>
+      <a class="sb-link" href="/" target="_blank" rel="noopener">Siteyi Aç ↗</a>
+    </nav>
+    <div class="sb-foot">
+      <button class="sb-link" type="button" id="logout-btn" style="width:100%">Çıkış Yap</button>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <h1>Fiyat ve Stok Yönetimi</h1>
       <div class="topbar-actions">
-        <a class="btn" href="/" target="_blank" rel="noopener">Siteyi Gör ↗</a>
-        <button class="btn" type="button" id="logout-btn">Çıkış Yap</button>
+        <button class="btn" type="button" id="revert-btn" disabled>Geri Al</button>
+        <button class="btn btn-primary" type="button" id="save-btn" disabled>Değişiklikleri Kaydet</button>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <main class="wrap">
-    <div class="bulk-bar">
-      <div>
-        <strong>Hızlı Toplu Güncelleme</strong>
-        <small>Tüm ürünlere tek tıkla zam/indirim uygula, sonra aşağıdan kaydet.</small>
+    <main class="content">
+      <div class="stats">
+        <div class="stat"><div class="stat-label">Toplam Ürün</div><div class="stat-val" id="st-total">0</div></div>
+        <div class="stat"><div class="stat-label">Satışta</div><div class="stat-val" id="st-avail" style="color:var(--green)">0</div></div>
+        <div class="stat"><div class="stat-label">Tükendi</div><div class="stat-val" id="st-out" style="color:var(--red)">0</div></div>
+        <div class="stat"><div class="stat-label">Bekleyen Değişiklik</div><div class="stat-val" id="st-dirty" style="color:var(--blue)">0</div></div>
       </div>
-      <div class="bulk-btns">
-        <button class="btn" type="button" data-bulk-add="10">+10 ₺</button>
-        <button class="btn" type="button" data-bulk-add="20">+20 ₺</button>
-        <button class="btn" type="button" data-bulk-pct="10">+%10</button>
-        <button class="btn" type="button" id="revert-btn">Değişiklikleri Geri Al</button>
+
+      <p class="msg" id="panel-msg" role="status" style="margin:0 0 12px"></p>
+
+      <div class="box">
+        <div class="box-bar">
+          <div class="box-filters">
+            <input id="q" type="search" placeholder="Ürün ara..." aria-label="Ürün ara">
+            <select id="cat-filter" aria-label="Kategori filtresi">
+              <option value="all">Tüm Kategoriler</option>
+            </select>
+          </div>
+          <div class="bulk-btns">
+            <span class="bulk-label">Toplu zam:</span>
+            <button class="btn btn-sm" type="button" data-bulk-add="10">+10 ₺</button>
+            <button class="btn btn-sm" type="button" data-bulk-add="20">+20 ₺</button>
+            <button class="btn btn-sm" type="button" data-bulk-pct="10">+%10</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:48px">#</th>
+                <th>Ürün Adı</th>
+                <th>Kategori</th>
+                <th>Durum</th>
+                <th>Fiyat (₺)</th>
+              </tr>
+            </thead>
+            <tbody id="editor"></tbody>
+          </table>
+        </div>
       </div>
-    </div>
-
-    <p class="msg" id="panel-msg" role="status" style="margin:0 0 14px"></p>
-    <div id="editor"></div>
-  </main>
-
-  <div class="save-dock" id="save-dock">
-    <span id="dirty-text">Değişiklik var</span>
-    <button class="btn btn-primary" type="button" id="save-btn">Değişiklikleri Kaydet</button>
+    </main>
   </div>
 </div>
 
@@ -364,55 +423,74 @@
     return n;
   }
 
-  function updateDock() {
+  function updateStats() {
     const n = dirtyCount();
-    $('dirty-text').textContent = n === 1 ? '1 üründe değişiklik var' : `${n} üründe değişiklik var`;
-    $('save-dock').classList.toggle('show', n > 0);
+    const avail = draft.filter(x => x.available).length;
+    $('st-total').textContent = draft.length;
+    $('st-avail').textContent = avail;
+    $('st-out').textContent = draft.length - avail;
+    $('st-dirty').textContent = n;
+    $('save-btn').disabled = n === 0;
+    $('revert-btn').disabled = n === 0;
+    $('save-btn').textContent = n > 0 ? `Değişiklikleri Kaydet (${n})` : 'Değişiklikleri Kaydet';
+  }
+
+  function populateCategories() {
+    const sel = $('cat-filter');
+    const prev = sel.value || 'all';
+    const cats = [...new Set(draft.map(x => x.cat))];
+    sel.innerHTML = '<option value="all">Tüm Kategoriler</option>' +
+      cats.map(c => `<option value="${c}">${c}</option>`).join('');
+    if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
   }
 
   function renderEditor() {
-    const cats = [...new Set(draft.map(x => x.cat))];
-    $('editor').innerHTML = cats.map(cat => {
-      const list = draft.filter(x => x.cat === cat);
+    const q = ($('q').value || '').trim().toLocaleLowerCase('tr-TR');
+    const cat = $('cat-filter').value || 'all';
+    const list = draft.filter(item => {
+      if (cat !== 'all' && item.cat !== cat) return false;
+      if (q && !item.name.toLocaleLowerCase('tr-TR').includes(q)) return false;
+      return true;
+    });
+
+    $('editor').innerHTML = list.map((item, idx) => {
+      const orig = original.find(o => o.id === item.id);
+      const isChanged = orig && (orig.price !== item.price || orig.available !== item.available);
       return `
-        <section class="cat-section">
-          <h2 class="cat-title">${cat}</h2>
-          <div class="rows">
-            ${list.map(item => {
-              const orig = original.find(o => o.id === item.id);
-              const isChanged = orig && (orig.price !== item.price || orig.available !== item.available);
-              return `
-                <div class="row${isChanged ? ' changed' : ''}${!item.available ? ' soldout' : ''}" data-id="${item.id}">
-                  <div>
-                    <span class="row-name">${item.name}</span>
-                    <span class="row-old">${isChanged ? `Eski: ${orig.price} ₺` : 'Kayıtlı fiyat'}</span>
-                  </div>
-                  <button class="stock-btn${item.available ? '' : ' off'}" type="button" data-toggle="${item.id}">
-                    ${item.available ? 'Mevcut' : 'Tükendi'}
-                  </button>
-                  <div class="price-ctrl">
-                    <button class="step-btn" type="button" data-step="${item.id}" data-delta="-10">−10</button>
-                    <label class="price-input-wrap">
-                      <input type="number" min="10" max="50000" step="5" value="${item.price}" data-price="${item.id}" aria-label="${item.name} fiyatı">
-                      <span>₺</span>
-                    </label>
-                    <button class="step-btn" type="button" data-step="${item.id}" data-delta="10">+10</button>
-                    <button class="step-btn" type="button" data-step="${item.id}" data-delta="20">+20</button>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </section>
+        <tr class="${isChanged ? 'changed' : ''}${!item.available ? ' soldout' : ''}" data-id="${item.id}">
+          <td style="color:var(--muted)">${idx + 1}</td>
+          <td>
+            <span class="item-name">${item.name}</span>
+            ${isChanged ? `<span class="item-diff">Eski fiyat: ${orig.price} ₺</span>` : ''}
+          </td>
+          <td><span class="cat-tag">${item.cat}</span></td>
+          <td>
+            <button class="stock-btn${item.available ? '' : ' off'}" type="button" data-toggle="${item.id}">
+              ${item.available ? 'Mevcut' : 'Tükendi'}
+            </button>
+          </td>
+          <td>
+            <div class="price-ctrl">
+              <button class="step-btn" type="button" data-step="${item.id}" data-delta="-10">−10</button>
+              <label class="price-input-wrap">
+                <input type="number" min="10" max="50000" step="5" value="${item.price}" data-price="${item.id}" aria-label="${item.name} fiyatı">
+                <span>₺</span>
+              </label>
+              <button class="step-btn" type="button" data-step="${item.id}" data-delta="10">+10</button>
+              <button class="step-btn" type="button" data-step="${item.id}" data-delta="20">+20</button>
+            </div>
+          </td>
+        </tr>
       `;
     }).join('');
-    updateDock();
+    updateStats();
   }
 
   async function loadPrices() {
     const data = await req('/api/prices');
     original = data.items.map(x => ({ ...x }));
     draft = data.items.map(x => ({ ...x }));
+    populateCategories();
     renderEditor();
   }
 
@@ -440,7 +518,7 @@
     const msg = $('login-msg');
     btn.disabled = true;
     msg.className = 'msg';
-    msg.textContent = 'Kontrol ediliyor…';
+    msg.textContent = 'Kontrol ediliyor...';
     try {
       const res = await req('/api/admin/login', {
         method: 'POST',
@@ -461,6 +539,9 @@
     try { await req('/api/admin/logout', { method: 'POST' }); } catch {}
     showGate();
   });
+
+  $('q').addEventListener('input', renderEditor);
+  $('cat-filter').addEventListener('change', renderEditor);
 
   $('editor').addEventListener('click', e => {
     const toggle = e.target.closest('[data-toggle]');
@@ -490,7 +571,7 @@
     const item = draft.find(x => x.id === id);
     if (item && Number.isFinite(val)) {
       item.price = val;
-      updateDock();
+      updateStats();
     }
   });
 
@@ -518,7 +599,7 @@
     const msg = $('panel-msg');
     btn.disabled = true;
     msg.className = 'msg';
-    msg.textContent = 'Kaydediliyor…';
+    msg.textContent = 'Kaydediliyor...';
     try {
       await req('/api/admin/prices', {
         method: 'PUT',
@@ -526,17 +607,16 @@
       });
       await loadPrices();
       msg.className = 'msg ok';
-      msg.textContent = '✓ Fiyatlar güncellendi! Ana sitede anında yayında.';
+      msg.textContent = 'Fiyatlar kaydedildi ve ana sitede yayında.';
     } catch (err) {
       if (/Yetkisiz|Oturum/i.test(err.message)) return showGate(err.message);
       msg.className = 'msg err';
       msg.textContent = err.message;
     } finally {
-      btn.disabled = false;
+      updateStats();
     }
   });
 
-  /* Verify existing session on reload */
   if (token) {
     req('/api/admin/me').then(openPanel).catch(() => showGate());
   } else {
