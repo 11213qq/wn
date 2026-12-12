@@ -247,9 +247,9 @@
       shown += items.length;
       return `
         <section style="padding-block:24px 12px" aria-labelledby="cat-${c.id}">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line-strong);padding-bottom:10px;margin-bottom:20px">
-            <h2 id="cat-${c.id}" style="margin:0;font-family:var(--serif);font-size:clamp(24px,3vw,34px);font-weight:700;letter-spacing:-0.015em;color:var(--ink)">${c.label}</h2>
-            <span style="font-size:13.5px;font-weight:500;color:var(--muted)">${items.length} çeşit</span>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line-strong);padding-bottom:12px;margin-bottom:24px">
+            <h2 id="cat-${c.id}" style="margin:0;font-size:clamp(22px,2.4vw,28px);font-weight:600;letter-spacing:-0.02em;color:var(--ink)">${c.label}</h2>
+            <span style="font-size:13px;font-weight:500;color:var(--muted)">${items.length} çeşit</span>
           </div>
           <div class="menu-grid" data-count="${items.length}">
             ${items.map(({ p, i }, idx) => {
@@ -525,7 +525,7 @@
 
   /* Enamel Prize Wheel SVG */
   const prizeList = [0, 1, 2, 3, 4, 12].map(i => products[i].name);
-  const wheelColors = ["#f7f5f0", "#efece5", "#e8dfd0", "#f2e4de", "#e7edf2", "#ffffff"];
+  const wheelColors = ["#ffffff", "#f4f4f2", "#eaeae6", "#dfe6ec", "#f4f4f2", "#ffffff"];
   function buildWheelSVG() {
     const cx = 150, cy = 150, r = 142;
     const slices = prizeList.map((label, i) => {
@@ -533,10 +533,10 @@
       const rad = d => (d * Math.PI) / 180;
       const x1 = cx + r * Math.cos(rad(startDeg)), y1 = cy + r * Math.sin(rad(startDeg));
       const x2 = cx + r * Math.cos(rad(endDeg)), y2 = cy + r * Math.sin(rad(endDeg));
-      return `<path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 0,1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${wheelColors[i]}" stroke="#0a1724" stroke-width="1.5"/>
-        <text x="${cx}" y="${cy}" transform="rotate(${midDeg} ${cx} ${cy}) translate(86 4)" text-anchor="middle" fill="#0f1d2c" font-size="13" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">${label.replace(" Ekmek", "")}</text>`;
+      return `<path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 0,1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${wheelColors[i]}" stroke="#111315" stroke-width="1.2"/>
+        <text x="${cx}" y="${cy}" transform="rotate(${midDeg} ${cx} ${cy}) translate(86 4)" text-anchor="middle" fill="#111315" font-size="13" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">${label.replace(" Ekmek", "")}</text>`;
     }).join("");
-    return `<svg viewBox="0 0 300 300" aria-hidden="true">${slices}<circle cx="150" cy="150" r="22" fill="#0a1724"/><circle cx="150" cy="150" r="8" fill="#d9c39e"/></svg>`;
+    return `<svg viewBox="0 0 300 300" aria-hidden="true">${slices}<circle cx="150" cy="150" r="20" fill="#111315"/><circle cx="150" cy="150" r="6" fill="#ffffff"/></svg>`;
   }
 
   /* Resilient API Helper */
@@ -813,6 +813,14 @@
       });
       if (changed) saveTray();
     } catch { /* Keep built-in defaults */ }
+  }
+
+  /* Overlay Header Scroll State */
+  const overlayHeader = document.querySelector(".site-header--overlay");
+  if (overlayHeader) {
+    const syncHeader = () => overlayHeader.classList.toggle("is-scrolled", window.scrollY > 40);
+    window.addEventListener("scroll", syncHeader, { passive: true });
+    syncHeader();
   }
 
   /* Init */

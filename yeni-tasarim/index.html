@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a1724">
+  <meta name="theme-color" content="#111315">
   <title>Yiyingari Balık Ekmek | Ege Sahil Tezgâhı</title>
   <meta name="yiyingari-api-origin" content="https://yiyingari-api.onrender.com">
   <meta name="description" content="Yiyingari Balık Ekmek dijital menüsü ve masa arkadaşı. Ekmek arası sardalya, hamsi, mezgit, kalamar, ızgara çipura ve levrek.">
@@ -19,86 +19,70 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="./assets/paylasim.png">
   <link rel="preload" as="image" href="./assets/misafir.webp" fetchpriority="high">
-  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/f4.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/f6.woff2" crossorigin>
   <link rel="stylesheet" href="./assets/fonts.css">
   <link rel="stylesheet" href="./assets/site.css">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Yiyingari Balık Ekmek","url":"https://yiyingari-api.onrender.com/","sameAs":["https://www.instagram.com/yiyingaribalikekmek/"],"image":"https://yiyingari-api.onrender.com/assets/misafir.webp","hasMenu":"https://yiyingari-api.onrender.com/menu.html"}</script>
 </head>
-<body>
+<body class="page-home">
 <a class="yy-skip" href="#main">Ana içeriğe geç</a>
 
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
-  <symbol id="i-right" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
-  <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
-  <symbol id="i-fish" viewBox="0 0 24 24"><path d="M2.5 12c3.2-5.2 10.4-6 14.5 0-4.1 6-11.3 5.2-14.5 0Zm14.5 0 4.5-4.5v9L17 12Z"/><circle cx="7.5" cy="11" r=".9"/></symbol>
-  <symbol id="i-bone" viewBox="0 0 24 24"><circle cx="3.5" cy="12" r="1.5"/><path d="M5 12h14.5m0 0 2-2.5m-2 2.5 2 2.5M8 12 6.5 8M8 12l-1.5 4M11.5 12 10 7M11.5 12 10 17M15 12l-1.5-4.5M15 12l-1.5 4.5"/></symbol>
   <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
-  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/></symbol>
-  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
-  <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M5 3v7a3 3 0 0 0 6 0V3M8 3v18M19 3c-2.5 1-4 3.5-4 7v2h4m0-9v18"/></symbol>
 </svg>
 
-<header class="site-header" role="banner">
+<header class="site-header site-header--overlay" role="banner">
   <div class="wrap top">
     <a class="brand" href="./" aria-label="Yiyingari ana sayfa">
       <img src="./assets/logo.png" alt="Yiyingari" width="224" height="62">
     </a>
     <nav aria-label="Ana gezinme">
       <a href="#tezgah">Tezgâh</a>
+      <a href="#hikaye">Mekân</a>
       <a href="#beklerken">Beklerken</a>
-      <a href="#iletisim">İletişim</a>
       <button class="tray-btn" type="button" data-open-tray aria-label="Masa listem">
-        <svg aria-hidden="true"><use href="#i-bag"/></svg>
         <span class="tray-label">Masa listem</span>
         <span class="tray-badge" data-tray-count data-count="0"></span>
       </button>
-      <a class="nav-cta" href="./menu.html">Menü <svg aria-hidden="true"><use href="#i-right"/></svg></a>
+      <a class="nav-cta" href="./menu.html">Menü</a>
     </nav>
   </div>
 </header>
 
 <main id="main" tabindex="-1">
-  <!-- HERO: Four-Corner Enamel Poster -->
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="wrap hero-grid">
-      <div class="hero-left">
-        <div class="hero-meta">
-          <span class="live-pill"><span class="live-dot" aria-hidden="true"></span> <span id="live-status">Her gün 11:00 - 23:00</span></span>
-          <span>13 günlük lezzet</span>
-        </div>
-        <div class="hero-main">
-          <h1 id="hero-title">Denizden taze,<span>balık ekmek</span></h1>
-          <p class="hero-lead">Çıtır ekmeğin arasında sıcacık sardalya, hamsi, mezgit, kalamar ve ızgara bütün balıklar. Tezgâhtan seç, masa listeni hazırla.</p>
-          <div class="hero-actions">
-            <a class="btn-primary" href="./menu.html">Menüyü incele <svg aria-hidden="true"><use href="#i-right"/></svg></a>
-            <button class="btn-outline" type="button" data-open-suggest><svg aria-hidden="true"><use href="#i-utensils"/></svg> Ne yesem?</button>
-          </div>
-        </div>
-        <div class="hero-foot">
-          <span>Ekmek arası <strong>170 ₺</strong>’den</span>
-          <span>Porsiyonlar <strong>320 ₺</strong>’den</span>
-          <span>Izgara çipura &amp; levrek</span>
+  <!-- FULL-BLEED EDITORIAL PHOTOGRAPHY HERO -->
+  <section class="hero-bleed" aria-labelledby="hero-title">
+    <img class="hero-bg" src="./assets/misafir.webp" alt="Yiyingari’de balık ekmek yiyen bir misafir" width="1000" height="800" fetchpriority="high">
+    <div class="hero-scrim" aria-hidden="true"></div>
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <p class="hero-kicker"><span id="live-status">Her gün 11:00 – 23:00</span> · Ege sahil tezgâhı</p>
+        <h1 id="hero-title">Denizden taze,<br>çıtır balık ekmek.</h1>
+        <p class="hero-lead">Sıcak ekmeğin arasında günlük sardalya, hamsi, mezgit, kalamar ve ızgara bütün balıklar.</p>
+        <div class="hero-actions">
+          <a class="btn-solid-light" href="./menu.html">Menüyü incele</a>
+          <button class="btn-link-light" type="button" data-open-suggest>Ne yesem?</button>
         </div>
       </div>
-      <div class="hero-right">
-        <figure class="hero-frame">
-          <img src="./assets/misafir.webp" alt="Yiyingari’de balık ekmek yiyen bir misafir" width="1000" height="800" fetchpriority="high">
-          <figcaption class="hero-caption">Sardalya · Hamsi · Kalamar · Izgara Çipura</figcaption>
-        </figure>
+      <div class="hero-aside" aria-hidden="true">
+        <span>Ekmek arası 170 ₺’den</span>
+        <span>Porsiyonlar 320 ₺’den</span>
+        <span>Izgara çipura &amp; levrek</span>
       </div>
     </div>
   </section>
 
-  <!-- SIGNATURE MOMENT: Interactive Enamel Counter Index + Sticky Plate Preview -->
+  <!-- TEZGÂH: FRAMELESS GALLERY MENU INDEX -->
   <section class="wrap counter-section" id="tezgah" aria-labelledby="counter-title">
     <div class="sec-head">
       <div>
-        <h2 id="counter-title">Tezgâh listesi</h2>
-        <p class="sec-sub">Bir lezzetin üzerine gelerek tabağı gör, dokunarak detayını aç veya + ile masa listene ekle.</p>
+        <h2 id="counter-title">Tezgâhtan seçkiler</h2>
+        <p class="sec-sub">Üzerine gelerek tabağı incele, dokunarak detayını gör veya doğrudan masa listene ekle.</p>
       </div>
-      <a class="btn-outline" href="./menu.html">Tüm menü (13) <svg aria-hidden="true"><use href="#i-right"/></svg></a>
+      <a class="text-action" href="./menu.html">Tüm menü (13) <svg aria-hidden="true"><use href="#i-right"/></svg></a>
     </div>
 
     <div class="home-tabs" id="home-tabs" role="group" aria-label="Tezgâh kategorileri"></div>
@@ -109,21 +93,23 @@
         <div class="plate-photo">
           <img id="plate-img" src="./assets/urun-2.webp" alt="Sardalya Ekmek" width="640" height="640">
         </div>
-        <div class="plate-caption">
-          <strong id="plate-name">Sardalya Ekmek</strong>
-          <span id="plate-price">170 ₺</span>
-        </div>
-        <p class="plate-note" id="plate-note">Çıtır ekmek arası ızgara sardalya, taze yeşillik ve soğan</p>
-        <div class="plate-actions">
-          <button class="yy-btn yy-primary" type="button" id="plate-add-btn" data-add="0" style="flex:1">+ Masa listesine ekle</button>
-          <button class="yy-btn" type="button" id="plate-detail-btn" data-item="0">Detay</button>
+        <div class="plate-meta">
+          <div class="plate-caption">
+            <strong id="plate-name">Sardalya Ekmek</strong>
+            <span id="plate-price">170 ₺</span>
+          </div>
+          <p class="plate-note" id="plate-note">Çıtır ekmek arası ızgara sardalya, taze yeşillik ve soğan</p>
+          <div class="plate-actions">
+            <button class="yy-btn yy-primary" type="button" id="plate-add-btn" data-add="0" style="flex:1">Masa listesine ekle</button>
+            <button class="yy-btn" type="button" id="plate-detail-btn" data-item="0">Detay</button>
+          </div>
         </div>
       </aside>
     </div>
   </section>
 
-  <!-- FULL-BLEED ENAMEL COBALT ATMOSPHERE -->
-  <section class="cobalt-band" aria-labelledby="atmo-title">
+  <!-- MEKÂN: OBSIDIAN GALLERY SPREAD -->
+  <section class="dark-spread" id="hikaye" aria-labelledby="atmo-title">
     <div class="wrap atmo-grid">
       <div class="atmo-photos">
         <figure>
@@ -136,74 +122,81 @@
         </figure>
       </div>
       <div class="atmo-copy">
-        <h2 id="atmo-title">Sahil esintisi, sıcak sohbet, bol lezzet</h2>
-        <p>İster yürürken çıtır bir balık ekmek kap, ister akşam dostlarınla masaya oturup porsiyonların, çipuranın ve taze salatanın tadını çıkar. Siparişin hazırlanırken masa listeni oluşturabilir, beklerken çark çevirip oyun oynayabilirsin.</p>
-        <div class="atmo-facts">
-          <span>13 lezzet seçeneği</span>
-          <span>Ekmek arası &amp; porsiyon</span>
-          <span>Masada servis &amp; gel-al</span>
-        </div>
+        <h2 id="atmo-title">Sahil esintisi, sıcak sohbet, günlük balık.</h2>
+        <p>İster yürürken çıtır bir balık ekmek al, ister akşam masaya oturup porsiyonların, ızgara çipuranın ve taze mevsim salatasının tadını çıkar. Siparişin hazırlanırken masa listeni oluşturabilirsin.</p>
+        <dl class="atmo-facts">
+          <div><dt>Menü</dt><dd>13 günlük lezzet</dd></div>
+          <div><dt>Servis</dt><dd>Masada &amp; gel-al</dd></div>
+          <div><dt>Saatler</dt><dd>Her gün 11:00 – 23:00</dd></div>
+        </dl>
       </div>
     </div>
   </section>
 
-  <!-- BEKLERKEN LOUNGE -->
-  <section class="wrap waiting" id="beklerken" aria-labelledby="waiting-title">
-    <div class="waiting-top">
-      <div>
-        <h2 id="waiting-title" class="section-heading">Beklerken eğlen</h2>
-        <p class="sec-sub">Masandan hikâye paylaş, 24 saatte bir ödül çarkını çevir, mini oyun oyna ya da kılçık falına baktır.</p>
+  <!-- BEKLERKEN: EDITORIAL ARCHITECTURAL STRIP (NO SAAS CARDS) -->
+  <section class="waiting-band" id="beklerken" aria-labelledby="waiting-title">
+    <div class="wrap">
+      <div class="waiting-top">
+        <div>
+          <h2 id="waiting-title" class="section-heading">Beklerken</h2>
+          <p class="sec-sub">Masandan hikâye paylaş, 24 saatte bir çark çevir, mini oyun oyna veya kılçık falına baktır.</p>
+        </div>
+        <div class="yy-stories" aria-label="Hikâyeler"></div>
       </div>
-      <div class="yy-stories" aria-label="Hikâyeler"></div>
-    </div>
 
-    <div class="yy-tools-grid">
-      <button class="yy-card-btn" type="button" data-yy="wheel">
-        <span class="yy-wheel-stage" aria-hidden="true">
-          <span class="yy-wheel-pin"></span>
-          <span class="yy-art-wheel-svg" data-mini-wheel></span>
-        </span>
-        <span>
-          <strong>Ödül çarkı</strong>
-          <small>24 saatte bir çevir, günün sürpriz lezzetini yakala</small>
-          <span class="yy-wheel-cta" aria-hidden="true">Çarkı çevir →</span>
-        </span>
-      </button>
-      <button class="yy-card-btn" type="button" data-yy="games">
-        <span class="yy-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-fish"/></svg></span>
-        <span class="yy-card-body"><strong>Beklerken oyna</strong><small>Balık tut veya deniz kartlarını eşleştir</small><span class="yy-card-link" aria-hidden="true">Oyna →</span></span>
-      </button>
-      <button class="yy-card-btn" type="button" data-yy="fortune">
-        <span class="yy-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-bone"/></svg></span>
-        <span class="yy-card-body"><strong>Kılçık falı</strong><small>Balığın bittiyse kılçığın fotoğrafını çek, yorumunu oku</small><span class="yy-card-link" aria-hidden="true">Fala bak →</span></span>
-      </button>
+      <div class="lounge-strip">
+        <button class="lounge-col lounge-col--wheel" type="button" data-yy="wheel">
+          <span class="lounge-head">
+            <span class="lounge-idx">01</span>
+            <strong>Ödül çarkı</strong>
+            <small>24 saatte bir çevir, günün sürpriz lezzetini yakala.</small>
+            <span class="lounge-cta">Çarkı çevir →</span>
+          </span>
+          <span class="yy-wheel-stage" aria-hidden="true">
+            <span class="yy-wheel-pin"></span>
+            <span class="yy-art-wheel-svg" data-mini-wheel></span>
+          </span>
+        </button>
+
+        <button class="lounge-col" type="button" data-yy="games">
+          <span class="lounge-idx">02</span>
+          <strong>Beklerken oyna</strong>
+          <small>Siparişin hazırlanırken balık tut veya deniz kartlarını eşleştir.</small>
+          <span class="lounge-cta">Oyunu aç →</span>
+        </button>
+
+        <button class="lounge-col" type="button" data-yy="fortune">
+          <span class="lounge-idx">03</span>
+          <strong>Kılçık falı</strong>
+          <small>Balığın bittiyse kılçığın fotoğrafını çek, yorumunu hemen oku.</small>
+          <span class="lounge-cta">Fala bak →</span>
+        </button>
+      </div>
     </div>
   </section>
 </main>
 
 <footer class="site-footer" id="iletisim">
   <div class="wrap">
-    <p class="footer-word" aria-hidden="true">yiyingari</p>
     <div class="footer-grid">
       <div class="footer-info">
         <strong>Yiyingari Balık Ekmek</strong>
-        <p>Taze balık ekmek, porsiyonlar ve sahil keyfi için seni bekliyoruz. Yol tarifi veya güncel paylaşımlar için bağlantılara göz at.</p>
-        <div class="footer-meta">
-          <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg> Her gün 11:00 - 23:00</span>
-          <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-utensils"/></svg> Masada servis &amp; gel-al</span>
-        </div>
+        <p>Taze balık ekmek, porsiyonlar ve sahil keyfi. Her gün 11:00 – 23:00 arası masada servis ve gel-al.</p>
       </div>
       <div class="footer-links">
+        <a href="./menu.html">Menü</a>
         <a href="https://www.google.com/maps/search/?api=1&query=Yiyingari%20Bal%C4%B1k%20Ekmek" target="_blank" rel="noopener noreferrer">Google Maps <svg aria-hidden="true"><use href="#i-external"/></svg></a>
         <a href="https://www.instagram.com/yiyingaribalikekmek/" target="_blank" rel="noopener noreferrer">Instagram <svg aria-hidden="true"><use href="#i-external"/></svg></a>
       </div>
     </div>
-    <nav class="legal-bar" aria-label="Site bilgileri">
-      <button type="button" data-policy="privacy">Gizlilik ve kişisel veriler</button>
-      <button type="button" data-policy="storage">Çerezler ve tarayıcı depolaması</button>
-      <button type="button" data-policy="terms">Site kullanım koşulları</button>
-      <button type="button" data-policy="business">İşletme ve iletişim</button>
-    </nav>
+    <div class="footer-bottom">
+      <nav class="legal-bar" aria-label="Site bilgileri">
+        <button type="button" data-policy="privacy">Gizlilik ve kişisel veriler</button>
+        <button type="button" data-policy="storage">Çerezler ve tarayıcı depolaması</button>
+        <button type="button" data-policy="terms">Site kullanım koşulları</button>
+        <button type="button" data-policy="business">İşletme ve iletişim</button>
+      </nav>
+    </div>
   </div>
 </footer>
 
@@ -214,11 +207,11 @@
     <img id="detail-img" alt="" width="640" height="640">
   </div>
   <div class="detail-copy">
-    <p style="margin:0;font-size:13px;font-weight:700;color:var(--cobalt)" id="detail-category"></p>
+    <p class="detail-cat" id="detail-category"></p>
     <h2 id="detail-name"></h2>
     <div class="detail-price-row">
-      <div class="row-price" id="detail-price" style="font-size:24px"></div>
-      <button class="yy-btn yy-primary" id="detail-add" type="button">+ Masa listesine ekle</button>
+      <div class="row-price" id="detail-price" style="font-size:22px"></div>
+      <button class="yy-btn yy-primary" id="detail-add" type="button">Masa listesine ekle</button>
     </div>
     <dl class="yy-detail" id="yy-product-facts">
       <dt>İçerik</dt><dd></dd>
@@ -251,23 +244,11 @@
   <p>Bu uygulama reklam veya analitik çerezi yerleştirmez. Çark hakkı, masa listesi ve mini oyun skorları yalnızca tarayıcında saklanır.</p>
 </template>
 <template id="yy-terms">
-  <h3>Menü ve ödemeler</h3>
-  <p>Site dijital menüyü gösterir. Sipariş ve ödeme işletmede yapılır. Ürün görselleri temsilidir.</p>
+  <p>Menüde yer alan fiyatlar bilgilendirme amaçlıdır; sipariş ve ödeme işletmede gerçekleşir. Ödül çarkı 24 saatte bir çevrilebilir.</p>
 </template>
 <template id="yy-business">
-  <div data-business></div>
-  <p><a href="https://www.instagram.com/yiyingaribalikekmek/" target="_blank" rel="noopener noreferrer">Yiyingari Instagram</a></p>
+  <p><strong>Yiyingari Balık Ekmek</strong><br>Her gün 11:00 – 23:00<br>Instagram: <a href="https://www.instagram.com/yiyingaribalikekmek/" target="_blank" rel="noopener noreferrer">@yiyingaribalikekmek</a></p>
 </template>
-
-<button id="tray-float" class="tray-float" type="button" data-open-tray aria-label="Masa listemi aç">
-  <span class="tray-float-info">
-    <svg aria-hidden="true"><use href="#i-bag"/></svg>
-    <span id="tray-float-text">0 ürün</span>
-    <span class="tray-float-total" id="tray-float-total">0 ₺</span>
-  </span>
-  <span class="tray-float-cta">Masa listem →</span>
-</button>
-<div id="yy-toast" class="yy-toast" role="status" aria-live="polite"></div>
 
 <script src="./assets/app.js" defer></script>
 </body>
