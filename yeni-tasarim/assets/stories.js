@@ -4,6 +4,8 @@
   const dialog = document.querySelector('#social-dialog');
   const content = dialog.querySelector('.social-content');
   let stream = null;
+  const apiOrigin=(document.querySelector('meta[name="yiyingari-api-origin"]')?.content||'').replace(/\/$/,'');
+  const API=(/^(localhost|127\.0\.0\.1)$/i.test(location.hostname)||location.hostname.endsWith('.onrender.com')||!apiOrigin)?'':apiOrigin;
   let selected = null;
   const menuToggle=document.querySelector('.home-menu-toggle');
   const popover=document.querySelector('#home-popover');
@@ -45,12 +47,11 @@
     });
   }
   async function refresh() {
-    if(window.YIYINGARI_STATIC_HOST){stories=samples;render();return;}
     try {
-      const response=await fetch('/api/stories',{cache:'no-store'});
+      const response=await fetch(API+'/api/stories',{cache:'no-store'});
       if(!response.ok)throw Error();
       const data=await response.json();
-      stories=[...data.stories.map(s=>({...s,image:'/api/stories/'+encodeURIComponent(s.id)})),...samples];
+      stories=[...data.stories.map(s=>({...s,image:API+'/api/stories/'+encodeURIComponent(s.id)})),...samples];
     } catch { stories=samples; }
     render();
   }
@@ -68,7 +69,6 @@
   }
   function upload() {
     open('Hikâye Ekle');selected=null;
-    if(window.YIYINGARI_STATIC_HOST){content.innerHTML='<p>Hikâye paylaşımı için sunucu bağlantısı henüz tamamlanmadı. Şimdilik örnek hikâyeleri izleyebilirsin.</p>';return;}
     content.innerHTML=`<p class="story-meta">Fotoğrafın ve kullanıcı adın bu sunucudaki ziyaretçilere 24 saat görünür. Örnek hikâyeler tanıtım amaçlıdır.</p>
     <form class="story-form">
       <label>Kullanıcı adın<input name="username" required maxlength="24" autocomplete="nickname" placeholder="Örn. ece.denizde"></label>
@@ -114,11 +114,11 @@
       const name=form.elements.username.value.trim();if(!name){feedback.textContent='Kullanıcı adını yaz.';return;}
       submit.disabled=true;feedback.textContent='Hikâyen yükleniyor…';
       try {
-        const response=await fetch('/api/stories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,image:selected,public:form.elements.consent.checked})});
-        const data=await response.json();if(!response.ok)throw Error(data.error||'Yükleme tamamlanamadı.');
-        await refresh();dialog.close();document.querySelector('#yy-toast').textContent='Hikâyen paylaşıldı!';
+        const response=await fetch(API+'/api/stories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,image:selected,public:form.elements.consent.checked})});
+        let data={};try{data=await response.json();}catch{throw Error('Sunucu şu an uyanıyor. Birkaç saniye sonra tekrar dene.');}if(!response.ok)throw Error(data.error||'Yükleme tamamlanamadı.');
+        await refresh();dialog.close();document.querySelector('#yy-toast').textContent=data.pending?'Hikâyen alındı! Onaylanınca 24 saat yayında olacak.':'Hikâyen paylaşıldı!';
         const toast=document.querySelector('#yy-toast');toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),3000);
-      } catch(error){feedback.textContent=error.message;submit.disabled=false;}
+      } catch(error){feedback.textContent=error instanceof TypeError?'Sunucuya bağlanılamadı. İnternet bağlantını kontrol edip tekrar dene.':error.message;submit.disabled=false;}
     };
   }
   refresh();

@@ -811,7 +811,6 @@
   const apiBase = sameOriginApi ? "" : apiOrigin;
 
   async function api(path, options = {}) {
-    if (window.YIYINGARI_STATIC_HOST) throw new Error("Bu özellik için sunucu bağlantısı henüz tamamlanmadı.");
     if (location.protocol === "file:") throw new Error("Bu özellik için siteyi sunucu adresinden açmalısın.");
     const controller = new AbortController();
     const tid = setTimeout(() => controller.abort(), 14000);
@@ -1008,6 +1007,7 @@
     quiz() { openQuiz(); },
     wheel() {
       if ($("wheel-screen")) { openWheelScreen(); return; }
+      if (document.body.classList.contains("page-menu")) { location.href = "./#cark"; return; }
       showDialog("Çark Çevir!", `
         <p style="margin-top:0;font-size:14px;color:var(--muted)">Ürün çarkını çevir, günün lezzetini keşfet. Bu tarayıcıda 24 saatte bir çevirebilirsin.</p>
         <div class="yy-wheel-wrap"><div class="yy-wheel-pointer" aria-hidden="true"></div><div class="yy-disk">${buildWheelSVG()}</div></div>
@@ -1117,9 +1117,16 @@
       memTab.click();
     },
     fortune() {
-      showDialog("Kılçık falı", `
-        <p style="margin-top:0;font-size:14px;color:var(--muted)">Fotoğraftaki kılçık şekillerinden eğlence amaçlı yorum çıkarır. Fotoğraf yorum için OpenAI’a gönderilir.</p>
-        <form><label>Kılçık fotoğrafı<input type="file" accept="image/*" capture="environment" required></label><img hidden alt="Kılçık önizlemesi" width="720" height="720"><button class="yy-btn yy-primary" type="submit">Falımı aç</button><p class="yy-status" role="status" style="white-space:pre-line"></p></form>
+      showDialog("Kılçık Falı", `
+        <p class="game-choice-intro">Balığını bitir, tabaktaki kılçıkların fotoğrafını çek; Ege falcımız kılçıklarına baksın. Tamamen eğlence amaçlıdır. Fotoğraf yorum için Google Gemini’ye gönderilir.</p>
+        <form class="fal-form">
+          <label class="fal-drop"><input type="file" accept="image/*" required aria-label="Kılçık fotoğrafı">
+            <svg viewBox="0 0 80 32" aria-hidden="true"><path d="M3 17C20-3 43-2 65 16 43 35 20 34 3 17Zm62-1L78 3 72 17l6 12-13-13"/><path d="M22 9v16M30 7v20M38 8v18M46 10v14"/></svg>
+            <b>Kılçıkların fotoğrafını çek</b><small>ya da galeriden seç</small></label>
+          <img hidden alt="Kılçık önizlemesi" width="720" height="720">
+          <button class="yy-btn yy-primary" type="submit">Falıma bak</button>
+          <p class="yy-status fal-result" role="status" style="white-space:pre-line"></p>
+        </form>
       `);
       const form = content.querySelector("form"), fileInput = form.querySelector("input"), st = form.querySelector("[role=status]"), prev = form.querySelector("img");
       let cached = null;
@@ -1130,18 +1137,18 @@
       };
       form.onsubmit = async e => {
         e.preventDefault();
-        const btn = form.querySelector("button"); btn.disabled = true; st.className = "yy-status"; st.textContent = "Kılçık şekilleri inceleniyor…";
+        const btn = form.querySelector("button"); btn.disabled = true; st.className = "yy-status fal-result"; st.textContent = "Falcı kılçıklarına bakıyor…";
         try {
           const data = cached || await readPhoto(fileInput.files[0]);
           const res = await post("/api/fortune", { image: data });
-          st.className = "yy-status ok"; st.textContent = res.reading || "Yorum alınamadı.";
-        } catch (err) { st.className = "yy-status err"; st.textContent = err.message; }
+          st.className = "yy-status fal-result ok"; st.textContent = res.reading || "Yorum alınamadı.";
+        } catch (err) { st.className = "yy-status fal-result err"; st.textContent = err.message; }
         finally { btn.disabled = false; }
       };
     },
     story() {
       showDialog("Hikâye paylaş", `
-        <p style="margin-top:0;font-size:14px;color:var(--muted)">Kullanıcı adın ve fotoğrafın sitede 24 saat herkese açık görünür. Yayın öncesinde içerik kontrolü için OpenAI’a gönderilir.</p>
+        <p style="margin-top:0;font-size:14px;color:var(--muted)">Kullanıcı adın ve fotoğrafın sitede 24 saat herkese açık görünür. Yayın öncesinde içerik kontrolünden geçer.</p>
         <form>
           <label>Kullanıcı adı<input name="name" required maxlength="24" autocomplete="nickname" placeholder="Örn. Ege"></label>
           <label>Fotoğraf seç<input type="file" accept="image/*" capture="environment"></label>
@@ -1168,7 +1175,7 @@
           const entries = Object.entries(store.read("storyOwners", {})).filter(([, o]) => o.created + day > Date.now());
           store.write("storyOwners", { ...Object.fromEntries(entries), [res.id]: { token: res.token, created: Date.now() } });
           if (dialog.open) dialog.close();
-          refreshStories(); toast("Hikâyen paylaşıldı");
+          refreshStories(); toast(res.pending ? "Hikâyen alındı, onaylanınca yayınlanacak" : "Hikâyen paylaşıldı");
         } catch (err) { st.className = "yy-status err"; st.textContent = err.message; }
         finally { submit.disabled = false; }
       };
@@ -1262,4 +1269,5 @@
   saveTray();
   syncLivePrices();
   refreshStories();
+  if (location.hash === "#cark" && $("wheel-screen")) { history.replaceState(null, "", location.pathname + location.search); openWheelScreen(); }
 })();
