@@ -180,6 +180,35 @@
     "Bir dahaki balıkta görüşürüz, kısmetin bol olsun!"
   ];
 
+  const TR = { LEZZET, SAYI, RENK, GUN, ACILIS, AZ, YAYGIN, TOPLU, DIK, YATIK, CAPRAZ, SAG, SOL, DENGE, ASK, PARA, HABER, EK, KAPANIS,
+    ask: "Aşkta: ", para: "Parada: ", sunny: "Güneşli bir günde: ", evening: "Akşam saatlerinde: ", soon: ["Yakında: ", "Bu hafta: ", "Üç vakte kadar: "],
+    ugur: (r, L) => pick([`Uğurlu sayın ${pick(L.SAYI, r)}, uğurlu lezzetin ${pick(L.LEZZET, r)}.`, `Uğurlu günün ${pick(L.GUN, r)}, uğurlu rengin ${pick(L.RENK, r)}.`, `Uğurlu lezzetin ${pick(L.LEZZET, r)}; uğurlu rengin ${pick(L.RENK, r)}.`], r),
+    none: "Bu fotoğrafta kılçık göremedim canım. Tabağı aydınlıkta, biraz daha yakından çekip tekrar gönder." };
+
+  const EN = {
+    LEZZET: ["Anchovy Sandwich", "Sardine Sandwich", "Whiting Sandwich", "Calamari Sandwich", "Mussel Sandwich", "Sea Bream", "Sea Bass", "Sardine Plate", "Calamari Plate"],
+    SAYI, RENK: ["sea blue", "lemon yellow", "coral", "white", "olive green", "navy", "orange"],
+    GUN: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    ACILIS: ["Let me take a look at your plate…", "The bones are talking, let's listen…", "Aegean salt, sea breeze… here is what I see:", "You did the fish justice, now it's your fortune's turn.", "Let me put my glasses on, bones are delicate work…"],
+    AZ: ["Hardly any bones left; you ate that fish properly. Few bones, few worries.", "A spotless plate! Those who finish their share get their share of luck.", "You even hid the bones; you are someone who keeps their secrets."],
+    YAYGIN: ["The bones are scattered across the plate, about {n} of them. Your mind is a bit busy lately, but it all connects in the end.", "About {n} bones all over the plate. Lots on your hands, yet none will be left unfinished.", "{n} bones spread to every corner; your circle is wide, everyone is looking for you."],
+    TOPLU: ["The bones are gathered together, about {n}. You are an organised soul, very close to finishing what's on your mind.", "Around {n} bones huddled in one corner. Something is on your mind, and the answer is near.", "The bones sit close together, about {n}. Your bond with those beside you is strong."],
+    DIK: ["Most bones stand upright: an open road lies ahead, and you have already started walking.", "Upright bones mean stubbornness; this time your stubbornness will pay off.", "The bones look like they are standing up; good news is coming that will lift you up."],
+    YATIK: ["The bones lie flat: time to rest. A tea by the sea will do you good.", "Bones lying sideways mean calm; the storm has passed, the harbour is in sight.", "The bones are stretched out; take some time for yourself too."],
+    CAPRAZ: ["The bones fell crosswise: you are torn between two choices, both are good but you must pick one.", "The bones cross each other; your path will cross with someone's, and it is no coincidence.", "Crossed bones show a knot; be patient and it will untie itself."],
+    SAG: ["The weight is on the right; good news is coming from the future.", "The bones lean right; you are looking ahead, and rightly so.", "The right side is busy; a new door will open soon."],
+    SOL: ["The weight is on the left; someone from your past is thinking of you.", "The bones drift left; an old matter returns, this time in your favour.", "The left side is full; an old memory will come back and make you smile."],
+    DENGE: ["The bones are evenly spread; there is peace inside you, don't let anyone spoil it.", "Both sides of the plate are equal; you give what is due and get what is due.", "Neither left nor right; you stand in the middle, people will come to you for advice."],
+    ASK: ["There is a flutter in your heart; like the Aegean breeze, cool at first, then warm.", "Someone is watching you from afar; the first letter of their name hides at the edge of the plate.", "An old account is closing and a new, perfectly seasoned conversation is opening.", "Your heart wants to dock in a harbour; don't rush, the waves will bring you there.", "A message is coming; you will smile, then read it twice.", "Your luck in love is turning; it slips in quietly, like a fish into the net.", "The person beside you cares more than you think.", "A hurt is healing; one sweet word, one tea, done.", "Someone unexpected will make the first move."],
+    PARA: ["Unexpected money is coming your way; think once before spending it.", "A work door is opening, and a friend holds the key; ask them.", "Money is like fish: it comes fast and slips away if you don't hold it. Save a little.", "A payment you have been waiting for is on its way, late but coming.", "About that idea on your mind, the bones say: don't hesitate, take a step.", "Abundance sits at the bottom of your plate; value what you have and it will grow.", "Money you lent is coming back, with a smile.", "There is a scent of praise at work; your effort is being noticed."],
+    HABER: ["A trip is ahead, somewhere close to the sea.", "Someone will knock on your door with good news.", "You will get an invitation; say yes, the person you meet there will help you.", "What you think you lost is in a drawer, take a look.", "A celebration is coming, and you will be at the table.", "Your phone will ring early in the morning; don't worry, it is good news.", "An old friend from far away is thinking of you.", "Something new will come into your home and bring luck."],
+    EK: ["Your health feels lighter; plenty of water, plenty of sea air.", "If you dream of the sea, take it as a good sign.", "A friend will ask for help; do what you can, it will come back doubled.", "There is an evil eye on you; a blue bead will help.", "This week you will learn something very useful."],
+    KAPANIS: ["May your luck be open, enjoy your meal!", "Don't believe in fortunes, but don't go without one. Enjoy!", "The rest isn't written in the bones, go live it. Enjoy!", "See you at the next fish, may your luck be plentiful!"],
+    ask: "Love: ", para: "Money: ", sunny: "On a sunny day: ", evening: "In the evening: ", soon: ["Soon: ", "This week: ", "Before long: "],
+    ugur: (r, L) => pick([`Your lucky number is ${pick(L.SAYI, r)}, your lucky dish is ${pick(L.LEZZET, r)}.`, `Your lucky day is ${pick(L.GUN, r)}, your lucky colour is ${pick(L.RENK, r)}.`], r),
+    none: "I couldn't see any fish bones in this photo. Take it again a bit closer, in good light."
+  };
+
   let lastUsed = new Set();
   function freshPick(list, r) {
     const pool = list.filter(x => !lastUsed.has(x));
@@ -194,33 +223,27 @@
     const m = await measure(src);
     // fotoğraftan gelen tohum + her basışta değişen bir katkı: aynı fotoğrafa her seferinde yeni fal
     const r = seeded(m.seed ^ Math.imul(Date.now() & 0xffffff, 2654435761) ^ (++calls * 7919));
-    if (m.edgeRatio < 0.012 || m.brightness < 18) {
-      return { ok: false, text: "Bu fotoğrafta kılçık göremedim canım. Tabağı aydınlıkta, biraz daha yakından çekip tekrar gönder." };
-    }
+    const L = window.YiyingariLang?.get?.() === "en" ? EN : TR;
+    if (m.edgeRatio < 0.012 || m.brightness < 18) return { ok: false, text: L.none };
     nowUsed = new Set();
     const P = list => freshPick(list, r);
-    const lines = [P(ACILIS)];
-    if (m.boneRatio < 0.006) lines.push(P(AZ));
+    const lines = [P(L.ACILIS)];
+    if (m.boneRatio < 0.006) lines.push(P(L.AZ));
     else {
-      lines.push(P(m.spread > 0.32 ? YAYGIN : TOPLU).replace("{n}", String(Math.max(3, m.count + Math.round((r() - 0.5) * 4)))));
-      lines.push(P(m.vertical ? DIK : m.horizontal ? YATIK : CAPRAZ));
-      lines.push(P(m.balance > 0.18 ? SAG : m.balance < -0.18 ? SOL : DENGE));
+      lines.push(P(m.spread > 0.32 ? L.YAYGIN : L.TOPLU).replace("{n}", String(Math.min(30, Math.max(3, m.count + Math.round((r() - 0.5) * 4))))));
+      lines.push(P(m.vertical ? L.DIK : m.horizontal ? L.YATIK : L.CAPRAZ));
+      lines.push(P(m.balance > 0.18 ? L.SAG : m.balance < -0.18 ? L.SOL : L.DENGE));
     }
     // aşk, para, haber sırası da karışsın
     const middle = [
-      "Aşkta: " + P(ASK),
-      "Parada: " + P(PARA),
-      (m.brightness > 140 ? "Güneşli bir günde: " : m.brightness < 80 ? "Akşam saatlerinde: " : pick(["Yakında: ", "Bu hafta: ", "Üç vakte kadar: "], r)) + P(HABER)
+      L.ask + P(L.ASK),
+      L.para + P(L.PARA),
+      (m.brightness > 140 ? L.sunny : m.brightness < 80 ? L.evening : pick(L.soon, r)) + P(L.HABER)
     ];
-    if (r() < 0.6) middle.push(P(EK));
+    if (r() < 0.6) middle.push(P(L.EK));
     for (let i = middle.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [middle[i], middle[j]] = [middle[j], middle[i]]; }
     lines.push(...middle);
-    const ugur = [
-      `Uğurlu sayın ${pick(SAYI, r)}, uğurlu lezzetin ${pick(LEZZET, r)}.`,
-      `Uğurlu günün ${pick(GUN, r)}, uğurlu rengin ${pick(RENK, r)}.`,
-      `Uğurlu lezzetin ${pick(LEZZET, r)}; uğurlu rengin ${pick(RENK, r)}.`
-    ];
-    lines.push(pick(ugur, r) + " " + P(KAPANIS));
+    lines.push(L.ugur(r, L) + " " + P(L.KAPANIS));
     lastUsed = nowUsed;
     return { ok: true, text: lines.join("\n\n") };
   }

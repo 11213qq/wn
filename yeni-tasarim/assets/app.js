@@ -65,15 +65,6 @@
     toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
   }
 
-  /* Live Counter Status */
-  const liveStatusEl = $("live-status");
-  if (liveStatusEl) {
-    const h = new Date().getHours();
-    liveStatusEl.textContent = (h >= 11 && h < 23)
-      ? "Tezgâh açık · Günlük taze balık"
-      : "Her gün 11:00 - 23:00 · Ege balık ekmek";
-  }
-
   /* Masa Listem (Counter Ticket) */
   let tray = store.read("tray", {});
   let trayPrefs = store.read("prefs", []);
@@ -103,7 +94,6 @@
       bar.classList.toggle("show", count > 0);
       document.body.classList.toggle("has-tray", count > 0);
     }
-    if ($("counter-list")) renderCounterIndex();
     if ($("menu-groups")) renderMenuPage();
     if ($("detail")?.open) syncDetailAddBtn();
   }
@@ -133,122 +123,6 @@
       </div>`;
     }
     return `<button class="add-btn" type="button" data-add="${index}" aria-label="${p.name} ekle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`;
-  }
-
-  /* HOME: Signature Interactive Enamel Counter Index + Sticky Plate Preview */
-  let homeTab = "featured";
-  let previewIdx = 0;
-  const featuredIndices = [0, 1, 3, 4, 10, 11, 12];
-  const homeTabList = [
-    { id: "featured", label: "Tezgâh seçkisi" },
-    { id: "ekmek", label: "Ekmek arası" },
-    { id: "porsiyon", label: "Porsiyonlar" },
-    { id: "balik", label: "Izgara balıklar" }
-  ];
-
-  function updatePlatePreview(index) {
-    const stage = $("plate-stage");
-    if (!stage || !products[index]) return;
-    const changed = previewIdx !== index;
-    previewIdx = index;
-    const p = products[index];
-    const imgEl = $("plate-img");
-    if (changed && imgEl) {
-      imgEl.classList.add("is-swapping");
-      setTimeout(() => {
-        imgEl.src = images[p.img];
-        imgEl.alt = p.name;
-        imgEl.classList.remove("is-swapping");
-      }, 90);
-    } else if (imgEl) {
-      imgEl.src = images[p.img];
-      imgEl.alt = p.name;
-    }
-    const photoBtn = $("plate-photo-btn");
-    if (photoBtn) {
-      photoBtn.dataset.item = String(index);
-      photoBtn.setAttribute("aria-label", p.name + " afişini aç");
-    }
-    $("plate-name").textContent = p.name;
-    $("plate-price").textContent = fmtPlain(p.price);
-    $("plate-note").textContent = p.desc;
-    $("plate-detail-btn").dataset.item = String(index);
-    $("plate-add-btn").dataset.add = String(index);
-    document.querySelectorAll(".counter-row").forEach(r => r.classList.toggle("is-preview", Number(r.dataset.rowIdx) === index));
-  }
-
-  function renderMobileStrip() {
-    const strip = $("mobile-signature-strip");
-    if (!strip) return;
-    const pick = [0, 3, 8, 7, 10, 11];
-    strip.innerHTML = pick.map(i => {
-      const p = products[i];
-      if (!p) return "";
-      return `
-        <button class="m-sig-card" type="button" data-item="${i}">
-          <span class="m-sig-img"><img src="${images[p.img]}" alt="${p.name}" width="320" height="240" loading="lazy" decoding="async"></span>
-          <span class="m-sig-meta">
-            <strong>${p.name}</strong>
-            <span>${fmtPlain(p.price)}</span>
-          </span>
-        </button>
-      `;
-    }).join("");
-  }
-
-  function renderHomeTabs() {
-    const el = $("home-tabs");
-    if (!el) return;
-    el.innerHTML = homeTabList.map(t => `<button class="home-tab" type="button" data-home-tab="${t.id}" aria-pressed="${homeTab === t.id}">${t.label}</button>`).join("");
-  }
-
-  function renderCounterIndex() {
-    const listEl = $("counter-list");
-    if (!listEl) return;
-    const indices = homeTab === "featured"
-      ? featuredIndices
-      : products.map((p, i) => ({ p, i })).filter(({ p }) => p.cat === homeTab).map(({ i }) => i);
-    if (!indices.includes(previewIdx)) previewIdx = indices[0] ?? 0;
-
-    listEl.innerHTML = indices.map((i) => {
-      const p = products[i];
-      const inTray = (tray[i] || 0) > 0;
-      return `
-        <li class="counter-row${inTray ? " in-tray" : ""}${i === previewIdx ? " is-preview" : ""}" data-row-idx="${i}">
-          <span class="row-thumb-sm"><img src="${images[p.img]}" alt="" width="56" height="56" loading="lazy" decoding="async"></span>
-          <button class="row-trigger" type="button" data-item="${i}">
-            <span class="row-title">${p.name}</span>
-            <span class="row-desc">${p.desc}</span>
-          </button>
-          <span class="row-price">${fmt(p.price)}</span>
-          ${actionControlMarkup(p, i)}
-        </li>
-      `;
-    }).join("");
-    updatePlatePreview(previewIdx);
-    renderMobileStrip();
-  }
-
-  if ($("home-tabs")) {
-    $("home-tabs").addEventListener("click", e => {
-      const b = e.target.closest("[data-home-tab]");
-      if (!b) return;
-      homeTab = b.dataset.homeTab;
-      renderHomeTabs();
-      renderCounterIndex();
-    });
-    renderHomeTabs();
-  }
-
-  if ($("counter-list")) {
-    $("counter-list").addEventListener("mouseover", e => {
-      const row = e.target.closest(".counter-row");
-      if (row) updatePlatePreview(Number(row.dataset.rowIdx));
-    });
-    $("counter-list").addEventListener("focusin", e => {
-      const row = e.target.closest(".counter-row");
-      if (row) updatePlatePreview(Number(row.dataset.rowIdx));
-    });
   }
 
   /* MENU PAGE (/menu.html) */
@@ -820,11 +694,15 @@
       let data = {};
       try { data = text ? JSON.parse(text) : {}; }
       catch { throw new Error("Sunucu şu an uyanıyor. Lütfen birkaç saniye sonra tekrar dene."); }
-      if (!res.ok) throw new Error(data.error || "İşlem tamamlanamadı.");
+      if (!res.ok) {
+        if (res.status === 404 && /Sayfa veya kaynak bulunamadı/.test(data.error || "")) throw new Error("Bu özellik şu an kullanılamıyor. Garsonumuza söyleyebilirsin, hemen yardımcı olur.");
+        if (res.status >= 500) throw new Error(data.error || "Sistemde kısa bir aksaklık var, birazdan tekrar dene.");
+        throw new Error(data.error || "İşlem tamamlanamadı.");
+      }
       return data;
     } catch (err) {
-      if (err.name === "AbortError") throw new Error("Sunucu yanıt süresi doldu.");
-      if (err instanceof TypeError) throw new Error("Sunucuya bağlanılamadı.");
+      if (err.name === "AbortError") throw new Error("Sistem geç cevap verdi, birazdan tekrar dene.");
+      if (err instanceof TypeError) throw new Error("Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.");
       throw err;
     } finally { clearTimeout(tid); }
   }
@@ -1142,7 +1020,7 @@
           const data = cached || await readPhoto(fileInput.files[0]);
           let reading = "";
           try {
-            const res = await api("/api/fortune", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image: data }), timeout: 9000 });
+            const res = await api("/api/fortune", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image: data, lang: window.YiyingariLang?.get?.() || "tr" }), timeout: 9000 });
             reading = res.reading || "";
           } catch {}
           if (!reading) {
@@ -1155,40 +1033,6 @@
           st.className = "yy-status fal-result ok"; st.textContent = reading;
         } catch (err) { st.className = "yy-status fal-result err"; st.textContent = err.message; }
         finally { btn.disabled = false; }
-      };
-    },
-    story() {
-      showDialog("Hikâye paylaş", `
-        <p style="margin-top:0;font-size:14px;color:var(--muted)">Kullanıcı adın ve fotoğrafın sitede 24 saat herkese açık görünür. Yayın öncesinde içerik kontrolünden geçer.</p>
-        <form>
-          <label>Kullanıcı adı<input name="name" required maxlength="24" autocomplete="nickname" placeholder="Örn. Ege"></label>
-          <label>Fotoğraf seç<input type="file" accept="image/*" capture="environment"></label>
-          <img hidden alt="Hikâye önizlemesi" width="720" height="720">
-          <label style="display:flex;align-items:center;gap:10px;font-weight:600"><input type="checkbox" name="public" required> Hikâyemi herkese açık paylaş</label>
-          <button class="yy-btn yy-primary" type="submit" disabled>Paylaş</button>
-          <p class="yy-status" role="status"></p>
-        </form>
-      `);
-      const form = content.querySelector("form"), fileInput = form.querySelector('[type="file"]'), img = form.querySelector("img"), submit = form.querySelector('[type="submit"]'), st = form.querySelector("[role=status]");
-      let photo = null;
-      fileInput.onchange = async () => {
-        if (!fileInput.files.length) return;
-        try { photo = await readPhoto(fileInput.files[0]); img.src = photo; img.hidden = false; submit.disabled = false; st.className = "yy-status ok"; st.textContent = "Fotoğraf hazır"; }
-        catch { st.className = "yy-status err"; st.textContent = "Fotoğraf açılamadı"; }
-      };
-      form.onsubmit = async e => {
-        e.preventDefault();
-        const name = form.elements.namedItem("name").value.trim();
-        if (!name || !photo) return;
-        submit.disabled = true; st.className = "yy-status"; st.textContent = "Hikâye kontrol ediliyor…";
-        try {
-          const res = await post("/api/stories", { name, image: photo, public: form.elements.namedItem("public").checked });
-          const entries = Object.entries(store.read("storyOwners", {})).filter(([, o]) => o.created + day > Date.now());
-          store.write("storyOwners", { ...Object.fromEntries(entries), [res.id]: { token: res.token, created: Date.now() } });
-          if (dialog.open) dialog.close();
-          refreshStories(); toast(res.pending ? "Hikâyen alındı, onaylanınca yayınlanacak" : "Hikâyen paylaşıldı");
-        } catch (err) { st.className = "yy-status err"; st.textContent = err.message; }
-        finally { submit.disabled = false; }
       };
     }
   };
@@ -1211,42 +1055,6 @@
     if (details) details.textContent = "Yiyingari Balık Ekmek";
   });
 
-  /* Stories Rail */
-  const houseStories = [
-    { id: "house-sardalya", name: "Sardalya taze", localSrc: "./assets/urun-5.webp", caption: "Sıcacık sardalya porsiyon, bol limon ve yeşillik." },
-    { id: "house-hamsi", name: "Hamsi ekmek", localSrc: "./assets/urun-4.webp", caption: "Altın rengi çıtır hamsi ekmek." },
-    { id: "house-midye", name: "Midye tava", localSrc: "./assets/urun-1.webp", caption: "Çıtır midye ekmek, akşam tezgâhının gözdesi." }
-  ];
-  let liveStories = [];
-  let storiesDisabled = /^(localhost|127\.0\.0\.1)$/i.test(location.hostname) || location.protocol === "file:";
-
-  async function refreshStories() {
-    const row = document.querySelector(".yy-stories");
-    if (!row) return;
-    if (!storiesDisabled) {
-      try {
-        const res = await api("/api/stories");
-        liveStories = Array.isArray(res.stories) ? res.stories : [];
-      } catch { storiesDisabled = true; }
-    }
-    const visible = [...liveStories.filter(s => s.created + day > Date.now()), ...houseStories];
-    row.innerHTML = `<button class="yy-story" type="button" data-yy="story"><span class="yy-avatar" aria-hidden="true"><span class="yy-avatar-inner">+</span></span>Hikâye paylaş</button>`;
-    visible.forEach(s => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "yy-story";
-      const av = document.createElement("span"); av.className = "yy-avatar";
-      const inn = document.createElement("span"); inn.className = "yy-avatar-inner";
-      const im = new Image(); im.alt = ""; im.loading = "lazy";
-      im.src = s.localSrc || (apiBase + "/api/stories/" + s.id);
-      inn.append(im); av.append(inn); b.append(av, s.name);
-      b.onclick = () => {
-        showDialog(s.name, `<img alt="${s.name}" width="720" height="720"><p style="margin:12px 0 0;color:var(--muted);font-size:14px">${s.caption || "Hikâye 24 saat herkese açık görünür."}</p>`);
-        content.querySelector("img").src = im.src;
-      };
-      row.append(b);
-    });
-  }
-
   /* Live Price & Stock Sync from Server */
   async function syncLivePrices() {
     if (location.protocol === "file:") return;
@@ -1267,18 +1075,9 @@
     } catch { /* Keep built-in defaults */ }
   }
 
-  /* Overlay Header Scroll State */
-  const overlayHeader = document.querySelector(".site-header--overlay");
-  if (overlayHeader) {
-    const syncHeader = () => overlayHeader.classList.toggle("is-scrolled", window.scrollY > 40);
-    window.addEventListener("scroll", syncHeader, { passive: true });
-    syncHeader();
-  }
-
   /* Init */
   document.querySelectorAll("[data-mini-wheel]").forEach(el => { el.innerHTML = buildWheelSVG(); });
   saveTray();
   syncLivePrices();
-  refreshStories();
   if (location.hash === "#cark" && $("wheel-screen")) { history.replaceState(null, "", location.pathname + location.search); openWheelScreen(); }
 })();
