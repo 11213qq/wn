@@ -15,19 +15,19 @@
   };
 
   const products = [
-    { name: "Sardalya Ekmek", price: 170, cat: "ekmek", img: "sardalya-ekmek", badge: "Çok satan", warm: true, desc: "Çıtır ekmek arası ızgara sardalya, taze yeşillik ve soğan", allergen: "Balık" },
-    { name: "Hamsi Ekmek", price: 170, cat: "ekmek", img: "hamsi-ekmek", badge: "Klasik", desc: "Altın rengi çıtır hamsi, bol yeşillik ve limon dokunuşu", allergen: "Balık" },
-    { name: "Mezgit Ekmek", price: 240, cat: "ekmek", img: "mezgit-ekmek", badge: "Çıtır", desc: "Yumuşacık mezgit fileto, sıcak ekmek arasında servis", allergen: "Balık" },
-    { name: "Kalamar Ekmek", price: 260, cat: "ekmek", img: "kalamar-ekmek", badge: "Şefin seçimi", warm: true, desc: "Çıtır kalamar halkaları, özel sos ve taze yeşillik", allergen: "Yumuşakça" },
-    { name: "Midye Ekmek", price: 200, cat: "ekmek", img: "midye-ekmek", badge: "Sokak lezzeti", desc: "Çıtır midye tava, sıcak ekmek arasında servis", allergen: "Yumuşakça" },
-    { name: "Sardalya Porsiyon", price: 320, cat: "porsiyon", img: "sardalya-porsiyon", badge: "Doyurucu", desc: "Bol porsiyon sardalya, mevsim yeşilliği ve limon ile", allergen: "Balık" },
-    { name: "Hamsi Porsiyon", price: 320, cat: "porsiyon", img: "sardalya-porsiyon", desc: "Çıtır hamsi porsiyon, yanında limon ve taze garnitür", allergen: "Balık" },
-    { name: "Mezgit Porsiyon", price: 420, cat: "porsiyon", img: "mezgit-porsiyon", desc: "Bol porsiyon mezgit fileto, sıcak ve çıtır servis", allergen: "Balık" },
-    { name: "Kalamar Porsiyon", price: 500, cat: "porsiyon", img: "kalamar-porsiyon", badge: "Paylaşımlık", warm: true, desc: "Masaya paylaşımlık bol çıtır kalamar halkaları", allergen: "Yumuşakça" },
-    { name: "Midye Porsiyon", price: 340, cat: "porsiyon", img: "midye-porsiyon", desc: "Sıcacık çıtır midye porsiyon, paylaşmaya ideal", allergen: "Yumuşakça" },
-    { name: "Çipura", price: 550, cat: "balik", img: "cipura", badge: "Izgara", warm: true, desc: "Taze bütün çipura, özenle pişirilmiş, yeşillik ve limon ile", allergen: "Balık" },
-    { name: "Levrek", price: 600, cat: "balik", img: "levrek", badge: "Günlük taze", desc: "Taze bütün levrek, hafif ve dengeli Ege lezzeti", allergen: "Balık" },
-    { name: "Salata", price: 170, cat: "salata", img: "salata", badge: "Taze", desc: "Balığın en güzel eşlikçisi mevsim yeşillikleri salatası", allergen: "" }
+    { name: "Sardalya Ekmek", price: 170, cat: "ekmek", img: "sardalya-ekmek", badge: "Çok satan", warm: true, desc: "Izgara sardalya, taze soğan, yeşillik, limon", allergen: "Balık" },
+    { name: "Hamsi Ekmek", price: 170, cat: "ekmek", img: "hamsi-ekmek", desc: "Tava hamsi, yeşillik, taze soğan, limon", allergen: "Balık" },
+    { name: "Mezgit Ekmek", price: 240, cat: "ekmek", img: "mezgit-ekmek", desc: "Çıtır mezgit fileto, yeşillik, limon", allergen: "Balık" },
+    { name: "Kalamar Ekmek", price: 260, cat: "ekmek", img: "kalamar-ekmek", desc: "Kalamar tava, tarator sos, yeşillik", allergen: "Yumuşakça" },
+    { name: "Midye Ekmek", price: 200, cat: "ekmek", img: "midye-ekmek", desc: "Midye tava, tarator sos, sıcak ekmek", allergen: "Yumuşakça" },
+    { name: "Sardalya Porsiyon", price: 320, cat: "porsiyon", img: "sardalya-porsiyon", desc: "Tabakta ızgara sardalya, soğan, roka, limon", allergen: "Balık" },
+    { name: "Hamsi Porsiyon", price: 320, cat: "porsiyon", img: "sardalya-porsiyon", desc: "Tabakta tava hamsi, roka, soğan, limon", allergen: "Balık" },
+    { name: "Mezgit Porsiyon", price: 420, cat: "porsiyon", img: "mezgit-porsiyon", desc: "Tabakta mezgit tava, roka, kırmızı soğan, limon", allergen: "Balık" },
+    { name: "Kalamar Porsiyon", price: 500, cat: "porsiyon", img: "kalamar-porsiyon", desc: "Tabakta kalamar tava, tarator sos, roka, limon", allergen: "Yumuşakça" },
+    { name: "Midye Porsiyon", price: 340, cat: "porsiyon", img: "midye-porsiyon", desc: "Tabakta midye tava, tarator sos, yeşillik, limon", allergen: "Yumuşakça" },
+    { name: "Çipura", price: 550, cat: "balik", img: "cipura", desc: "Izgara bütün çipura, yeşillik, limon", allergen: "Balık" },
+    { name: "Levrek", price: 600, cat: "balik", img: "levrek", desc: "Izgara bütün levrek, yeşillik, limon", allergen: "Balık" },
+    { name: "Salata", price: 170, cat: "salata", img: "salata", desc: "Mevsim yeşillikleri, domates, soğan, zeytinyağı ve limon", allergen: "" }
   ];
 
   const categories = [
@@ -210,13 +210,11 @@
       : products.map((p, i) => ({ p, i })).filter(({ p }) => p.cat === homeTab).map(({ i }) => i);
     if (!indices.includes(previewIdx)) previewIdx = indices[0] ?? 0;
 
-    listEl.innerHTML = indices.map((i, pos) => {
+    listEl.innerHTML = indices.map((i) => {
       const p = products[i];
-      const num = String(pos + 1).padStart(2, "0");
       const inTray = (tray[i] || 0) > 0;
       return `
         <li class="counter-row${inTray ? " in-tray" : ""}${i === previewIdx ? " is-preview" : ""}" data-row-idx="${i}">
-          <span class="row-num">${num}</span>
           <span class="row-thumb-sm"><img src="${images[p.img]}" alt="" width="56" height="56" loading="lazy" decoding="async"></span>
           <button class="row-trigger" type="button" data-item="${i}">
             <span class="row-title">${p.name}</span>
