@@ -247,9 +247,9 @@
       shown += items.length;
       return `
         <section style="padding-block:24px 12px" aria-labelledby="cat-${c.id}">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid var(--cobalt);padding-bottom:8px;margin-bottom:18px">
-            <h2 id="cat-${c.id}" style="margin:0;font-size:clamp(22px,3vw,32px);font-weight:800;letter-spacing:-0.03em;color:var(--cobalt)">${c.label}</h2>
-            <span style="font-size:13px;font-weight:700;color:var(--muted)">${items.length} çeşit</span>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line-strong);padding-bottom:10px;margin-bottom:20px">
+            <h2 id="cat-${c.id}" style="margin:0;font-family:var(--serif);font-size:clamp(24px,3vw,34px);font-weight:700;letter-spacing:-0.015em;color:var(--ink)">${c.label}</h2>
+            <span style="font-size:13.5px;font-weight:500;color:var(--muted)">${items.length} çeşit</span>
           </div>
           <div class="menu-grid" data-count="${items.length}">
             ${items.map(({ p, i }, idx) => {
@@ -525,7 +525,7 @@
 
   /* Enamel Prize Wheel SVG */
   const prizeList = [0, 1, 2, 3, 4, 12].map(i => products[i].name);
-  const wheelColors = ["#f5f7f9", "#d8e6f4", "#fdf1c8", "#f7dcd8", "#e8f0f8", "#ffffff"];
+  const wheelColors = ["#f7f5f0", "#efece5", "#e8dfd0", "#f2e4de", "#e7edf2", "#ffffff"];
   function buildWheelSVG() {
     const cx = 150, cy = 150, r = 142;
     const slices = prizeList.map((label, i) => {
@@ -533,10 +533,10 @@
       const rad = d => (d * Math.PI) / 180;
       const x1 = cx + r * Math.cos(rad(startDeg)), y1 = cy + r * Math.sin(rad(startDeg));
       const x2 = cx + r * Math.cos(rad(endDeg)), y2 = cy + r * Math.sin(rad(endDeg));
-      return `<path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 0,1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${wheelColors[i]}" stroke="#0a366e" stroke-width="2"/>
-        <text x="${cx}" y="${cy}" transform="rotate(${midDeg} ${cx} ${cy}) translate(86 4)" text-anchor="middle" fill="#071a30" font-size="13.5" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">${label.replace(" Ekmek", "")}</text>`;
+      return `<path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 0,1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${wheelColors[i]}" stroke="#0a1724" stroke-width="1.5"/>
+        <text x="${cx}" y="${cy}" transform="rotate(${midDeg} ${cx} ${cy}) translate(86 4)" text-anchor="middle" fill="#0f1d2c" font-size="13" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">${label.replace(" Ekmek", "")}</text>`;
     }).join("");
-    return `<svg viewBox="0 0 300 300" aria-hidden="true">${slices}<circle cx="150" cy="150" r="24" fill="#0a366e"/><circle cx="150" cy="150" r="9" fill="#e6b422"/></svg>`;
+    return `<svg viewBox="0 0 300 300" aria-hidden="true">${slices}<circle cx="150" cy="150" r="22" fill="#0a1724"/><circle cx="150" cy="150" r="8" fill="#d9c39e"/></svg>`;
   }
 
   /* Resilient API Helper */

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a366e">
+  <meta name="theme-color" content="#0a1724">
   <title>Yiyingari Balık Ekmek | Ege Sahil Tezgâhı</title>
   <meta name="yiyingari-api-origin" content="https://yiyingari-api.onrender.com">
   <meta name="description" content="Yiyingari Balık Ekmek dijital menüsü ve masa arkadaşı. Ekmek arası sardalya, hamsi, mezgit, kalamar, ızgara çipura ve levrek.">
@@ -19,6 +19,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="./assets/paylasim.png">
   <link rel="preload" as="image" href="./assets/misafir.webp" fetchpriority="high">
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/f4.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/f6.woff2" crossorigin>
   <link rel="stylesheet" href="./assets/fonts.css">
   <link rel="stylesheet" href="./assets/site.css">
@@ -71,8 +72,8 @@
           <h1 id="hero-title">Denizden taze,<span>balık ekmek</span></h1>
           <p class="hero-lead">Çıtır ekmeğin arasında sıcacık sardalya, hamsi, mezgit, kalamar ve ızgara bütün balıklar. Tezgâhtan seç, masa listeni hazırla.</p>
           <div class="hero-actions">
-            <a class="btn-primary" href="./menu.html">Tüm menüyü aç <svg aria-hidden="true"><use href="#i-right"/></svg></a>
-            <button class="btn-outline" type="button" data-open-suggest><svg aria-hidden="true"><use href="#i-spark"/></svg> Ne yesem?</button>
+            <a class="btn-primary" href="./menu.html">Menüyü incele <svg aria-hidden="true"><use href="#i-right"/></svg></a>
+            <button class="btn-outline" type="button" data-open-suggest><svg aria-hidden="true"><use href="#i-utensils"/></svg> Ne yesem?</button>
           </div>
         </div>
         <div class="hero-foot">
@@ -84,6 +85,7 @@
       <div class="hero-right">
         <figure class="hero-frame">
           <img src="./assets/misafir.webp" alt="Yiyingari’de balık ekmek yiyen bir misafir" width="1000" height="800" fetchpriority="high">
+          <figcaption class="hero-caption">Sardalya · Hamsi · Kalamar · Izgara Çipura</figcaption>
         </figure>
       </div>
     </div>
@@ -149,7 +151,7 @@
   <section class="wrap waiting" id="beklerken" aria-labelledby="waiting-title">
     <div class="waiting-top">
       <div>
-        <h2 id="waiting-title" style="margin:0;font-size:clamp(32px,4.4vw,56px);font-weight:800;letter-spacing:-0.04em;color:var(--cobalt)">Beklerken eğlen</h2>
+        <h2 id="waiting-title" class="section-heading">Beklerken eğlen</h2>
         <p class="sec-sub">Masandan hikâye paylaş, 24 saatte bir ödül çarkını çevir, mini oyun oyna ya da kılçık falına baktır.</p>
       </div>
       <div class="yy-stories" aria-label="Hikâyeler"></div>
@@ -169,11 +171,11 @@
       </button>
       <button class="yy-card-btn" type="button" data-yy="games">
         <span class="yy-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-fish"/></svg></span>
-        <span><strong>Beklerken oyna</strong><small>Balık tut veya deniz kartlarını eşleştir</small></span>
+        <span class="yy-card-body"><strong>Beklerken oyna</strong><small>Balık tut veya deniz kartlarını eşleştir</small><span class="yy-card-link" aria-hidden="true">Oyna →</span></span>
       </button>
       <button class="yy-card-btn" type="button" data-yy="fortune">
         <span class="yy-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-bone"/></svg></span>
-        <span><strong>Kılçık falı</strong><small>Balığın bittiyse kılçığın fotoğrafını çek, yorumunu oku</small></span>
+        <span class="yy-card-body"><strong>Kılçık falı</strong><small>Balığın bittiyse kılçığın fotoğrafını çek, yorumunu oku</small><span class="yy-card-link" aria-hidden="true">Fala bak →</span></span>
       </button>
     </div>
   </section>
