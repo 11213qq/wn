@@ -9,6 +9,8 @@
     else if (location.hostname.endsWith(".github.io") && /^\/yiyingari(?:\/|$)/.test(location.pathname)) pageBase.href = "/yiyingari/";
   </script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <script>/* assets klasörü yoksa (dosya tek başına açıldıysa) tasarımı yayındaki kopyadan yükle */
+(function(){var B="https://11213qq.github.io/ajndad/";addEventListener("error",function(e){var t=e.target,a=t&&(t.getAttribute&&(t.getAttribute("href")||t.getAttribute("src")));if(!a||a.indexOf("./assets/")!==0||t.dataset.yyFb)return;var n;if(t.tagName==="SCRIPT"){n=document.createElement("script");n.async=false;n.src=B+a.slice(2);}else{n=t.cloneNode(true);n.setAttribute(t.tagName==="LINK"?"href":"src",B+a.slice(2));}n.dataset.yyFb="1";t.replaceWith(n);},true);})();</script>
   <meta name="theme-color" content="#082f45">
   <meta name="robots" content="noindex">
   <title>Sayfa bulunamadı · Yiyingari Balık Ekmek</title>
