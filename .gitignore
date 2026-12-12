@@ -1,5 +1,6 @@
 # Local test, QA & runtime data (never publish to GitHub)
 .jury/
+.shots/
 .agents/
 .claude/
 data/

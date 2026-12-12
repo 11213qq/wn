@@ -3,12 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#072a38">
-  <title>Sayfa Bulunamadı | Yiyingari Balık Ekmek</title>
+  <meta name="theme-color" content="#0a366e">
+  <title>Sayfa bulunamadı · Yiyingari Balık Ekmek</title>
   <link rel="icon" href="./assets/logo.png">
   <link rel="preload" as="image" href="./assets/sahil.webp" fetchpriority="high">
-  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/f4.woff2" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/f2.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/f6.woff2" crossorigin>
   <link rel="stylesheet" href="./assets/fonts.css">
   <link rel="stylesheet" href="./assets/site.css">
@@ -22,27 +20,25 @@
       </a>
       <nav aria-label="Ana gezinme">
         <a href="./#beklerken">Beklerken</a>
-        <a class="nav-cta" href="./#menu">Menü <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+        <a class="nav-cta" href="./menu.html">Menü <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
       </nav>
     </div>
   </header>
-  <main class="wrap not-found" id="main" tabindex="-1">
-    <section class="poster">
-      <div class="intro-copy">
-        <span class="hero-eyebrow"><span class="dot" aria-hidden="true"></span> 404 · Sayfa bulunamadı</span>
-        <h1>Aradığın sayfa<br><em>denize açılmış</em></h1>
-        <p class="hero-lead">Endişelenme, Yiyingari’nin taze balık ekmek menüsü hemen burada.</p>
+  <main class="not-found" id="main" tabindex="-1">
+    <div class="wrap nf-grid">
+      <div>
+        <span style="font-size:13px;font-weight:700;color:var(--lemon)">404 · Sayfa bulunamadı</span>
+        <h1>Aradığın sayfa<span>denize açılmış</span></h1>
+        <p>Endişelenme, Yiyingari’nin taze balık ekmek menüsü hemen burada.</p>
         <div class="hero-actions">
-          <a class="action primary" href="./#menu">Menüye Dön</a>
-          <a class="action ghost" href="./">Ana Sayfa</a>
+          <a class="btn-primary" href="./menu.html">Menüye dön <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+          <a class="btn-outline" href="./">Ana sayfa</a>
         </div>
       </div>
-      <div class="poster-media">
-        <figure class="poster-photo">
-          <img src="./assets/sahil.webp" alt="Balıkçı tekneleri ve Ege sahili" width="710" height="458">
-        </figure>
-      </div>
-    </section>
+      <figure class="hero-frame">
+        <img src="./assets/sahil.webp" alt="Balıkçı tekneleri ve Ege sahili" width="710" height="458">
+      </figure>
+    </div>
   </main>
 </body>
 </html>

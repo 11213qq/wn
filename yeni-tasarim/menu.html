@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a366e">
+  <title>Menü · Yiyingari Balık Ekmek</title>
+  <meta name="yiyingari-api-origin" content="https://yiyingari-api.onrender.com">
+  <meta name="description" content="Yiyingari Balık Ekmek tam menüsü: ekmek arası balıklar, porsiyonlar, ızgara çipura, levrek ve mevsim salatası fiyatları.">
+  <link rel="canonical" href="https://yiyingari-api.onrender.com/menu.html">
+  <link rel="icon" href="./assets/logo.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Menü · Yiyingari Balık Ekmek">
+  <meta property="og:description" content="Ekmek arası balık, porsiyonlar, çipura, levrek ve salata fiyatları.">
+  <meta property="og:url" content="https://yiyingari-api.onrender.com/menu.html">
+  <meta property="og:image" content="./assets/paylasim.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" as="image" href="./assets/urun-2.webp" fetchpriority="high">
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/f6.woff2" crossorigin>
+  <link rel="stylesheet" href="./assets/fonts.css">
+  <link rel="stylesheet" href="./assets/site.css">
+</head>
+<body>
+<a class="yy-skip" href="#main">Ana içeriğe geç</a>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6M8 12h12"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+</svg>
+
+<header class="site-header" role="banner">
+  <div class="wrap top">
+    <a class="brand" href="./" aria-label="Yiyingari ana sayfa">
+      <img src="./assets/logo.png" alt="Yiyingari" width="224" height="62">
+    </a>
+    <nav aria-label="Ana gezinme">
+      <a href="./">Ana sayfa</a>
+      <a href="./#beklerken">Beklerken</a>
+      <button class="tray-btn" type="button" data-open-tray aria-label="Masa listem">
+        <svg aria-hidden="true"><use href="#i-bag"/></svg>
+        <span class="tray-label">Masa listem</span>
+        <span class="tray-badge" data-tray-count data-count="0"></span>
+      </button>
+      <a class="nav-cta" href="./menu.html" aria-current="page">Menü</a>
+    </nav>
+  </div>
+</header>
+
+<div class="menu-bar">
+  <div class="wrap">
+    <div class="menu-controls">
+      <label class="search-box">
+        <svg aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="menu-search" type="search" placeholder="Sardalya, kalamar, levrek ara…" aria-label="Menüde ürün ara" autocomplete="off">
+      </label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <select id="menu-sort" class="sort-select" aria-label="Sıralama">
+          <option value="default">Sırala: Varsayılan</option>
+          <option value="asc">Fiyat: En uygun</option>
+          <option value="desc">Fiyat: Yüksekten düşüğe</option>
+        </select>
+        <button class="yy-btn" type="button" data-open-suggest><svg aria-hidden="true"><use href="#i-spark"/></svg> Ne yesem?</button>
+      </div>
+    </div>
+    <nav class="home-tabs" id="menu-filters" style="margin:12px 0 0" aria-label="Menü kategorileri"></nav>
+  </div>
+</div>
+
+<main class="wrap" id="main" tabindex="-1" style="padding-block:28px 64px">
+  <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:8px">
+    <h1 style="margin:0;font-size:clamp(38px,5.5vw,72px);font-weight:800;letter-spacing:-0.045em;color:var(--cobalt)">Menü</h1>
+    <span id="menu-count" style="font-size:14px;font-weight:700;color:var(--muted)" aria-live="polite">13 lezzet</span>
+  </div>
+
+  <div id="menu-groups"></div>
+  <div id="menu-empty" hidden style="padding:40px 20px;text-align:center;border:1px dashed var(--line-strong);border-radius:12px">
+    <p style="margin:0 0 12px;font-weight:700">Aramana uygun ürün bulunamadı.</p>
+    <button class="yy-btn yy-primary" id="menu-reset" type="button">Tüm menüyü göster</button>
+  </div>
+  <p style="margin:24px 0 0;font-size:14px;color:var(--muted)">Fiyatlar Türk lirasıdır. Sipariş ve ödeme işletmede yapılır. Ürün görselleri temsilidir.</p>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid" style="padding-top:0">
+      <div class="footer-info">
+        <strong>Yiyingari Balık Ekmek</strong>
+        <p>Her gün 11:00 - 23:00 · Masada servis &amp; gel-al</p>
+      </div>
+      <div class="footer-links">
+        <a href="./">Ana sayfaya dön</a>
+        <a href="https://www.google.com/maps/search/?api=1&query=Yiyingari%20Bal%C4%B1k%20Ekmek" target="_blank" rel="noopener noreferrer">Google Maps <svg aria-hidden="true"><use href="#i-external"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<dialog class="detail" id="detail" aria-labelledby="detail-name">
+  <div class="detail-media">
+    <button class="icon-button close" id="close-detail" type="button" aria-label="Kapat"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    <img id="detail-img" alt="" width="640" height="640">
+  </div>
+  <div class="detail-copy">
+    <p style="margin:0;font-size:13px;font-weight:700;color:var(--cobalt)" id="detail-category"></p>
+    <h2 id="detail-name"></h2>
+    <div class="detail-price-row">
+      <div class="row-price" id="detail-price" style="font-size:24px"></div>
+      <button class="yy-btn yy-primary" id="detail-add" type="button">+ Masa listesine ekle</button>
+    </div>
+    <dl class="yy-detail" id="yy-product-facts">
+      <dt>İçerik</dt><dd></dd>
+      <dt>Alerjen bilgisi</dt><dd></dd>
+      <dt>Besin değerleri</dt><dd>Porsiyon ağırlığı ve besin değeri detayları için ekibimize danışabilirsin.</dd>
+    </dl>
+    <div id="detail-pairing" class="detail-pairing" hidden></div>
+    <p style="margin:0;font-size:13px;color:var(--muted)">Temsili ürün görseli</p>
+  </div>
+</dialog>
+
+<dialog id="yy-dialog" class="yy-dialog" aria-labelledby="yy-title">
+  <header>
+    <h2 id="yy-title"></h2>
+    <form method="dialog"><button class="icon-button" aria-label="Kapat"><svg aria-hidden="true"><use href="#i-x"/></svg></button></form>
+  </header>
+  <div id="yy-content"></div>
+</dialog>
+
+<button id="tray-float" class="tray-float" type="button" data-open-tray aria-label="Masa listemi aç">
+  <span class="tray-float-info">
+    <svg aria-hidden="true"><use href="#i-bag"/></svg>
+    <span id="tray-float-text">0 ürün</span>
+    <span class="tray-float-total" id="tray-float-total">0 ₺</span>
+  </span>
+  <span class="tray-float-cta">Masa listem →</span>
+</button>
+<div id="yy-toast" class="yy-toast" role="status" aria-live="polite"></div>
+
+<script src="./assets/app.js" defer></script>
+</body>
+</html>
