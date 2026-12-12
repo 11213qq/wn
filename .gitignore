@@ -1,0 +1,7 @@
+# Local test, QA & runtime data (never publish to GitHub)
+.jury/
+.agents/
+.claude/
+skills-lock.json
+.DS_Store
+Thumbs.db
