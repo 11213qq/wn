@@ -40,9 +40,15 @@ const defaultProducts = [
 ];
 
 /* Universal zero-dependency persistent JSON + file storage (works on Node 18/20/22/24+) */
-const dataDir = resolve(process.env.DATA_DIR || join(rootDir, 'data'));
+// Veri klasörü yazılamıyorsa (ör. disk takılı değil) çökme; proje içindeki data klasörüne geç.
+let dataDir = resolve(process.env.DATA_DIR || join(rootDir, 'data'));
+try { mkdirSync(join(dataDir, 'story-images'), { recursive: true }); }
+catch (err) {
+  console.warn('DATA_DIR kullanılamıyor (' + dataDir + '): ' + err.message + ' — proje içindeki data klasörü kullanılıyor.');
+  dataDir = join(rootDir, 'data');
+  mkdirSync(join(dataDir, 'story-images'), { recursive: true });
+}
 const imagesDir = join(dataDir, 'story-images');
-mkdirSync(imagesDir, { recursive: true });
 const pricesFile = join(dataDir, 'prices.json');
 const storiesFile = join(dataDir, 'stories.json');
 

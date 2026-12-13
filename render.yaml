@@ -2,19 +2,15 @@ services:
   - type: web
     name: yiyingari-api
     runtime: node
-    # Kalıcı disk ücretsiz planda yok; siparişler ve fiyatlar silinmesin diye "starter" (ücretli) plan.
-    plan: starter
+    # Ücretsiz plan. Kalıcı disk yalnızca ücretli planda var; ücretsizde siparişler ve fiyat
+    # değişiklikleri sunucu yeniden başlayınca sıfırlanır. Kalıcı olsun istenirse Render panelinden
+    # "Starter" plana geçip /var/data diskini ekleyin ve DATA_DIR=/var/data yapın.
+    plan: free
     buildCommand: ""
     startCommand: "node server.mjs"
-    disk:
-      name: yiyingari-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: HOST
         value: "0.0.0.0"
-      - key: DATA_DIR
-        value: "/var/data"
       - key: TABLE_COUNT
         value: "100"
       - key: ADMIN_PATH
