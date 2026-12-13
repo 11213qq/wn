@@ -494,6 +494,7 @@
     </nav>
     <div class="sb-foot">
       <button class="sb-link" type="button" id="sound-btn" style="width:100%">Ses: Açık</button>
+      <button class="sb-link" type="button" id="notify-btn" style="width:100%">Bildirim: Kapalı</button>
       <button class="sb-link" type="button" id="logout-btn" style="width:100%">Çıkış Yap</button>
     </div>
   </aside>
@@ -811,6 +812,28 @@
     if (soundOn) beep();
   });
   syncSoundBtn();
+  /* Sistem bildirimi: sekme arka plandayken de yeni sipariş ve çağrı haber verilsin */
+  const canNotify = 'Notification' in window;
+  function syncNotifyBtn() {
+    const b = $('notify-btn');
+    if (!canNotify) { b.hidden = true; return; }
+    b.textContent = Notification.permission === 'granted' ? 'Bildirim: Açık' : Notification.permission === 'denied' ? 'Bildirim: Engelli' : 'Bildirimleri aç';
+  }
+  $('notify-btn').addEventListener('click', async () => {
+    if (!canNotify) return;
+    if (Notification.permission === 'denied') { alert('Bildirimler tarayıcıda engellenmiş. Adres çubuğundaki kilit simgesinden izin verebilirsiniz.'); return; }
+    await Notification.requestPermission();
+    syncNotifyBtn();
+    if (Notification.permission === 'granted') notify('Bildirimler açık', 'Yeni siparişler burada görünecek.');
+  });
+  syncNotifyBtn();
+  function notify(title, body) {
+    if (!canNotify || Notification.permission !== 'granted') return;
+    try {
+      const n = new Notification(title, { body, icon: './assets/logo.png', tag: title + body, renotify: true });
+      n.onclick = () => { window.focus(); n.close(); };
+    } catch {}
+  }
 
   const minutesAgo = ts => Math.max(0, Math.floor((Date.now() - ts) / 60000));
   const ago = ts => { const m = minutesAgo(ts); return m < 1 ? 'şimdi' : m < 60 ? m + ' dk önce' : Math.floor(m / 60) + ' sa ' + (m % 60) + ' dk önce'; };
@@ -923,10 +946,13 @@
       const incoming = orders.filter(o => o.status === 'yeni' && seenIds && !seenIds.has(o.id));
       incoming.forEach(o => freshIds.add(o.id));
       if (incoming.length || newCalls.length) beep();
+      incoming.forEach(o => notify('Yeni sipariş · Masa ' + o.table, (o.items || []).map(i => i.qty + '× ' + i.name).join(', ') + (o.total ? ' · ' + tl(o.total) : '')));
+      newCalls.forEach(c => notify('Masa ' + c.table + (c.type === 'hesap' ? ' hesap istiyor' : ' garson çağırıyor'), 'Çağrı ' + clock(c.created)));
       seenIds = new Set([...orders.map(o => o.id), ...calls.map(c => c.id + c.created)]);
       if (changed || incoming.length) renderOrders();
     } catch (err) {
       if (/Yetkisiz|Oturum/i.test(err.message)) return showGate(err.message);
+      console.warn('Siparişler yüklenemedi:', err);
       $('live-state').classList.add('off');
       $('live-state').textContent = 'Bağlantı yok, tekrar deneniyor';
     }
