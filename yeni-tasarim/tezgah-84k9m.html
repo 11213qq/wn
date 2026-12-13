@@ -607,14 +607,12 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const TOKEN_KEY = 'yiyingari.adminToken';
-  let token = sessionStorage.getItem(TOKEN_KEY) || '';
+  try { sessionStorage.removeItem('yiyingari.adminToken'); } catch {}
   let original = [];
   let draft = [];
 
   async function req(path, options = {}) {
     const headers = { ...(options.headers || {}) };
-    if (token) headers.Authorization = 'Bearer ' + token;
     if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
     const res = await fetch(path, { ...options, headers });
     const text = await res.text();
@@ -711,14 +709,14 @@
     document.querySelectorAll('[data-view-only]').forEach(p => { p.hidden = !p.dataset.viewOnly.split(' ').includes(view); });
     document.querySelectorAll('[data-view]').forEach(a => a.classList.toggle('active', a.dataset.view === view));
     $('view-title').textContent = VIEWS[view];
-    if (view === 'hikayeler' && token) loadStories();
+    if (view === 'hikayeler' && !$('panel').hidden) loadStories();
   }
 
   /* ---------- Hikâyeler ---------- */
   const storyUrls = new Map();
   async function storyImage(id) {
     if (storyUrls.has(id)) return storyUrls.get(id);
-    const res = await fetch('/api/admin/stories/' + id + '/image', { headers: { Authorization: 'Bearer ' + token } });
+    const res = await fetch('/api/admin/stories/' + id + '/image');
     const url = res.ok ? URL.createObjectURL(await res.blob()) : '';
     storyUrls.set(id, url);
     return url;
@@ -1036,8 +1034,6 @@
   function showGate(msg = '') {
     clearInterval(ordersTimer);
     if ($('table-dialog').open) $('table-dialog').close();
-    token = '';
-    sessionStorage.removeItem(TOKEN_KEY);
     $('panel').hidden = true;
     $('gate').hidden = false;
     $('pw').value = '';
@@ -1054,12 +1050,11 @@
     msg.className = 'msg';
     msg.textContent = 'Kontrol ediliyor...';
     try {
-      const res = await req('/api/admin/login', {
+      await req('/api/admin/login', {
         method: 'POST',
         body: JSON.stringify({ password: $('pw').value }),
       });
-      token = res.token;
-      sessionStorage.setItem(TOKEN_KEY, token);
+      $('pw').value = '';
       await openPanel();
     } catch (err) {
       msg.className = 'msg err';
@@ -1151,11 +1146,7 @@
     }
   });
 
-  if (token) {
-    req('/api/admin/me').then(openPanel).catch(() => showGate());
-  } else {
-    $('pw').focus();
-  }
+  req('/api/admin/me').then(openPanel).catch(() => showGate());
 })();
 </script>
 </body>

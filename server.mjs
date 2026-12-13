@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
-import { extname, join, resolve } from 'node:path';
+import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url));
@@ -13,7 +13,8 @@ const ADMIN_PATH = (process.env.ADMIN_PATH || '/tezgah-84k9m').replace(/\/+$/, '
 const HOST = process.env.HOST || '127.0.0.1';
 const PORT = Number(process.env.PORT || 3000);
 const isLocalHost = HOST === '127.0.0.1' || HOST === 'localhost';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || (isLocalHost ? 'yiyingari2026' : '');
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const ADMIN_COOKIE = isLocalHost ? 'yiyingari-admin' : '__Host-yiyingari-admin';
 
 const business = {
   legalName: process.env.BUSINESS_LEGAL_NAME,
@@ -140,9 +141,15 @@ function checkPassword(input) {
   return timingSafeEqual(a, b);
 }
 
+function adminCookie(value, maxAge) {
+  return `${ADMIN_COOKIE}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${isLocalHost ? '' : '; Secure'}`;
+}
+
 function getAdminSession(req) {
-  const token = req.headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
-  if (!token) return null;
+  const prefix = ADMIN_COOKIE + '=';
+  const value = req.headers.cookie?.split(';').map(part => part.trim()).find(part => part.startsWith(prefix));
+  const token = value?.slice(prefix.length);
+  if (!token || !/^[a-f0-9]{64}$/.test(token)) return null;
   const exp = adminSessions.get(token);
   if (!exp || exp < Date.now()) {
     if (token) adminSessions.delete(token);
@@ -151,9 +158,16 @@ function getAdminSession(req) {
   return token;
 }
 
+setInterval(() => {
+  const now = Date.now();
+  for (const [token, expires] of adminSessions) if (expires <= now) adminSessions.delete(token);
+  for (const [ip, entry] of loginAttempts) if (entry.expires <= now) loginAttempts.delete(ip);
+}, 60000).unref();
+
 function checkLoginLimit(ip) {
   const entry = loginAttempts.get(ip);
   if (!entry) return;
+  if (entry.expires <= Date.now()) { loginAttempts.delete(ip); return; }
   if (entry.lockUntil && entry.lockUntil > Date.now()) {
     const mins = Math.ceil((entry.lockUntil - Date.now()) / 60000);
     throw new HttpError(429, `Çok fazla hatalı deneme. ${mins} dakika sonra tekrar deneyin.`);
@@ -164,6 +178,7 @@ function checkLoginLimit(ip) {
 function recordLoginFailure(ip) {
   const entry = loginAttempts.get(ip) || { count: 0, lockUntil: 0 };
   entry.count += 1;
+  entry.expires = Date.now() + LOCKOUT_MS;
   if (entry.count >= 5) {
     entry.lockUntil = Date.now() + LOCKOUT_MS;
     entry.count = 0;
@@ -220,7 +235,7 @@ function send(req, res, status, body, type = 'application/json; charset=utf-8', 
     'Cache-Control': type.startsWith('font/') || type.startsWith('image/') ? 'public, max-age=86400' : 'no-store',
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'same-origin',
-    ...corsHeaders(req),
+    ...(req.isAdminRoute ? {} : corsHeaders(req)),
     ...extra,
   };
   if (isHtml) {
@@ -332,7 +347,10 @@ async function gemini({ system, text, image, json = false, maxTokens = 400 }) {
 
 function serveStatic(req, res, relPath, statusCode = 200) {
   const safePath = resolve(siteDir, '.' + relPath);
-  if (!safePath.startsWith(resolve(siteDir))) return false;
+  if (!safePath.startsWith(resolve(siteDir) + sep)) return false;
+  if (!/^\/(?:index\.html|menu\.html|404\.html|robots\.txt|sitemap\.xml|(?:assets|snapshot)\/(?:[^/]+\/)*[^/]+)$/i.test(relPath)) return false;
+  if (relPath.split(/[\\/]/).some(part => part.startsWith('.')) || /[\\:]/.test(relPath)) return false;
+  if (/tezgah-84k9m\.html$/i.test(safePath)) return false;
   if (!existsSync(safePath) || statSync(safePath).isDirectory()) return false;
   const type = MIME[extname(safePath).toLowerCase()] || 'application/octet-stream';
   send(req, res, statusCode, readFileSync(safePath), type);
@@ -343,8 +361,13 @@ const server = createServer({ requestTimeout: 15000 }, async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
 
+    req.isAdminRoute = pathname === ADMIN_PATH || pathname === ADMIN_PATH + '/' || pathname.startsWith('/api/admin/');
+    if (pathname.startsWith('/api/admin/') && !['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+      const expectedOrigin = process.env.RENDER_EXTERNAL_URL || `${isLocalHost ? 'http' : 'https'}://${req.headers.host}`;
+      if (req.headers.origin !== expectedOrigin) throw new HttpError(403, 'İstek kaynağı doğrulanamadı.');
+    }
     if (req.method === 'OPTIONS') {
-      res.writeHead(204, corsHeaders(req));
+      res.writeHead(204, req.isAdminRoute ? {} : corsHeaders(req));
       return res.end();
     }
 
@@ -358,7 +381,10 @@ const server = createServer({ requestTimeout: 15000 }, async (req, res) => {
     if (req.method === 'GET' && (pathname === ADMIN_PATH || pathname === ADMIN_PATH + '/')) {
       const adminFile = join(siteDir, 'tezgah-84k9m.html');
       if (existsSync(adminFile)) {
-        return send(req, res, 200, readFileSync(adminFile), 'text/html; charset=utf-8', {
+        const nonce = randomBytes(18).toString('base64');
+        const html = readFileSync(adminFile, 'utf8').replace('<script>', `<script nonce="${nonce}">`);
+        return send(req, res, 200, html, 'text/html; charset=utf-8', {
+          'Content-Security-Policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`,
           'X-Robots-Tag': 'noindex, nofollow, noarchive',
         });
       }
@@ -394,8 +420,10 @@ const server = createServer({ requestTimeout: 15000 }, async (req, res) => {
       }
       loginAttempts.delete(ip);
       const token = randomBytes(32).toString('hex');
+      const previous = getAdminSession(req);
+      if (previous) adminSessions.delete(previous);
       adminSessions.set(token, Date.now() + SESSION_TTL);
-      return send(req, res, 200, { token, expiresIn: SESSION_TTL });
+      return send(req, res, 200, { ok: true }, undefined, { 'Set-Cookie': adminCookie(token, SESSION_TTL / 1000) });
     }
 
     /* Admin Auth: Session Verify */
@@ -408,7 +436,7 @@ const server = createServer({ requestTimeout: 15000 }, async (req, res) => {
     if (req.method === 'POST' && pathname === '/api/admin/logout') {
       const token = getAdminSession(req);
       if (token) adminSessions.delete(token);
-      return send(req, res, 200, { ok: true });
+      return send(req, res, 200, { ok: true }, undefined, { 'Set-Cookie': adminCookie('', 0) });
     }
 
     /* Admin API: Update Prices & Availability */
