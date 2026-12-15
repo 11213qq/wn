@@ -20,9 +20,9 @@ async function bearer(){
 }
 export async function pushDevice(token,title,body,tag){
  const key=await bearer();
- const response=await fetch('https://fcm.googleapis.com/v1/projects/yiyingari-a1148/messages:send',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({message:{token,data:{title,body,tag},webpush:{headers:{Urgency:'high',TTL:'300'}}}}),signal:AbortSignal.timeout(8000)});
- if(response.ok)return true;
+ const response=await fetch('https://fcm.googleapis.com/v1/projects/yiyingari-a1148/messages:send',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({message:{token,notification:{title,body},data:{title,body,tag},webpush:{headers:{Urgency:'high',TTL:'300'},notification:{tag,icon:'/assets/personel-icon.svg'},fcm_options:{link:'https://yiyingari-api.onrender.com/personel.html'}}}}),signal:AbortSignal.timeout(8000)});
+ if(response.ok){console.info('FCM message accepted');return true;}
  const data=await response.json().catch(()=>({}));
  if(data.error?.details?.some(x=>x.errorCode==='UNREGISTERED'))return false;
- throw Error('FCM HTTP '+response.status);
+ throw Error('FCM HTTP '+response.status+' '+String(data.error?.status||'')+' '+String(data.error?.details?.find(x=>x.errorCode)?.errorCode||''));
 }
