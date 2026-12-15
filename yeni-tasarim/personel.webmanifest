@@ -9,9 +9,16 @@
   "theme_color": "#103a49",
   "icons": [
     {
+      "src": "/assets/personel-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
       "src": "/assets/favicon.png",
       "sizes": "any",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
