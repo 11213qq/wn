@@ -1,0 +1,17 @@
+{
+  "id": "/personel.html",
+  "name": "Yiyingari Personel",
+  "short_name": "Personel",
+  "start_url": "/personel.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f2f6f7",
+  "theme_color": "#103a49",
+  "icons": [
+    {
+      "src": "/assets/favicon.png",
+      "sizes": "any",
+      "type": "image/png"
+    }
+  ]
+}
