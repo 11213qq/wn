@@ -1,3 +1,4 @@
+import { pushConfigured, pushDevice } from './firebase-push.mjs';
 import { createServer } from 'node:http';
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -64,6 +65,22 @@ function writeJsonAtomic(file, value) {
   const tmp = file + '.tmp';
   writeFileSync(tmp, JSON.stringify(value, null, 2), 'utf8');
   renameSync(tmp, file);
+}
+
+
+const deviceFile=join(dataDir,'push-devices.json');
+let devices=readJsonFile(deviceFile,[]);
+if(!Array.isArray(devices))devices=[];
+function saveDevices(){writeJsonAtomic(deviceFile,devices);}
+async function broadcastPush(title,body,tag){
+ if(!pushConfigured())return;
+ const snapshot=devices.slice();
+ for(let i=0;i<snapshot.length;i+=10){
+  await Promise.allSettled(snapshot.slice(i,i+10).map(async token=>{
+   try{if(!(await pushDevice(token,title,body,tag))){devices=devices.filter(t=>t!==token);saveDevices();}}
+   catch(e){console.warn('Push delivery failed:',e.message);}
+  }));
+ }
 }
 
 const ordersFile = join(dataDir, 'orders.json');
@@ -196,6 +213,7 @@ const MIME = {
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
   '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
 };
@@ -348,7 +366,7 @@ async function gemini({ system, text, image, json = false, maxTokens = 400 }) {
 function serveStatic(req, res, relPath, statusCode = 200) {
   const safePath = resolve(siteDir, '.' + relPath);
   if (!safePath.startsWith(resolve(siteDir) + sep)) return false;
-  if (!/^\/(?:index\.html|menu\.html|404\.html|robots\.txt|sitemap\.xml|(?:assets|snapshot)\/(?:[^/]+\/)*[^/]+)$/i.test(relPath)) return false;
+  if (!/^\/(?:index\.html|menu\.html|personel\.html|firebase-messaging-sw\.js|personel\.webmanifest|404\.html|robots\.txt|sitemap\.xml|(?:assets|snapshot)\/(?:[^/]+\/)*[^/]+)$/i.test(relPath)) return false;
   if (relPath.split(/[\\/]/).some(part => part.startsWith('.')) || /[\\:]/.test(relPath)) return false;
   if (/tezgah-84k9m\.html$/i.test(safePath)) return false;
   if (!existsSync(safePath) || statSync(safePath).isDirectory()) return false;
@@ -439,6 +457,27 @@ const server = createServer({ requestTimeout: 15000 }, async (req, res) => {
       return send(req, res, 200, { ok: true }, undefined, { 'Set-Cookie': adminCookie('', 0) });
     }
 
+
+    if(pathname==='/api/admin/push' && ['POST','DELETE','GET'].includes(req.method)){
+      if(!getAdminSession(req))throw new HttpError(401,'Önce yönetici girişi yapın.');
+      if(req.method==='GET')return send(req,res,200,{configured:pushConfigured(),devices:devices.length});
+      const {token}=await readJson(req);
+      if(typeof token!=='string'||token.length<20||token.length>4096||!/^[A-Za-z0-9_:\-]+$/.test(token))throw new HttpError(400,'Geçersiz bildirim kaydı.');
+      if(req.method==='DELETE'){devices=devices.filter(t=>t!==token);saveDevices();return send(req,res,200,{ok:true});}
+      if(!pushConfigured())throw new HttpError(503,'Firebase gizli dosyası sunucuda bulunamadı.');
+      if(!devices.includes(token)){if(devices.length>=100)throw new HttpError(409,'Cihaz sınırı doldu.');devices.push(token);saveDevices();}
+      return send(req,res,200,{ok:true});
+    }
+    if(pathname==='/api/admin/push/test' && req.method==='POST'){
+      if(!getAdminSession(req))throw new HttpError(401,'Önce yönetici girişi yapın.');
+      const {token}=await readJson(req);
+      if(!devices.includes(token))throw new HttpError(400,'Önce cihazı kaydedin.');
+      if(!pushConfigured())throw new HttpError(503,'Firebase gizli dosyası bulunamadı.');
+      try{if(!await pushDevice(token,'Yiyingari · Test bildirimi','Masa 5 — bildirim bağlantısı başarılı.','test'))throw Error('Token expired');}
+      catch(e){console.warn('Push test failed:',e.message);throw new HttpError(502,'Firebase bildirimi gönderilemedi.');}
+      return send(req,res,200,{ok:true});
+    }
+
     /* Admin API: Update Prices & Availability */
     if (req.method === 'PUT' && pathname === '/api/admin/prices') {
       if (!getAdminSession(req)) throw new HttpError(401, 'Yetkisiz işlem. Lütfen yeniden giriş yapın.');
@@ -515,6 +554,7 @@ const server = createServer({ requestTimeout: 15000 }, async (req, res) => {
       };
       ordersState.list.push(order);
       saveOrders();
+      void broadcastPush('Yeni sipariş — Masa '+table,items.map(x=>x.qty+'× '+x.name).join(', ').slice(0,240)+' · '+order.total+' ₺',order.id);
       return send(req, res, 201, { ...publicOrder(order), token });
     }
 
@@ -546,6 +586,7 @@ const server = createServer({ requestTimeout: 15000 }, async (req, res) => {
       if (existing) existing.created = Date.now();
       else ordersState.calls.push({ id: randomUUID(), table, type, created: Date.now() });
       saveOrders();
+      if(!existing)void broadcastPush((type==='hesap'?'Hesap istendi':'Garson çağrısı')+' — Masa '+table,'Masa '+table+' hizmet bekliyor.','call-'+table+'-'+type);
       return send(req, res, 201, { ok: true });
     }
 
