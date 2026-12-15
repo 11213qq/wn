@@ -15,6 +15,8 @@ const HOST = process.env.HOST || '127.0.0.1';
 const PORT = Number(process.env.PORT || 3000);
 const isLocalHost = HOST === '127.0.0.1' || HOST === 'localhost';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const STAFF_PASSWORD = process.env.STAFF_PASSWORD || '';
+const STAFF_COOKIE = isLocalHost ? 'yiyingari-staff' : '__Host-yiyingari-staff';
 const ADMIN_COOKIE = isLocalHost ? 'yiyingari-admin' : '__Host-yiyingari-admin';
 
 const business = {
@@ -147,29 +149,31 @@ const hash = token => createHash('sha256').update(token).digest('hex');
 
 /* Admin Sessions (4-hour TTL) & Brute-Force Protection */
 const adminSessions = new Map();
+const staffSessions = new Map();
 const loginAttempts = new Map();
 const SESSION_TTL = 4 * 3600 * 1000;
 const LOCKOUT_MS = 15 * 60 * 1000;
 
-function checkPassword(input) {
-  if (!ADMIN_PASSWORD || typeof input !== 'string') return false;
+function checkPassword(input, password=ADMIN_PASSWORD) {
+  if (!password || typeof input !== 'string') return false;
   const a = createHash('sha256').update(input).digest();
-  const b = createHash('sha256').update(ADMIN_PASSWORD).digest();
+  const b = createHash('sha256').update(password).digest();
   return timingSafeEqual(a, b);
 }
 
-function adminCookie(value, maxAge) {
-  return `${ADMIN_COOKIE}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${isLocalHost ? '' : '; Secure'}`;
+function adminCookie(value, maxAge, staff=false) {
+  return `${staff?STAFF_COOKIE:ADMIN_COOKIE}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${isLocalHost ? '' : '; Secure'}`;
 }
 
 function getAdminSession(req) {
-  const prefix = ADMIN_COOKIE + '=';
+  const sessions=req.staffRoute?staffSessions:adminSessions;
+  const prefix = (req.staffRoute?STAFF_COOKIE:ADMIN_COOKIE) + '=';
   const value = req.headers.cookie?.split(';').map(part => part.trim()).find(part => part.startsWith(prefix));
   const token = value?.slice(prefix.length);
   if (!token || !/^[a-f0-9]{64}$/.test(token)) return null;
-  const exp = adminSessions.get(token);
+  const exp = sessions.get(token);
   if (!exp || exp < Date.now()) {
-    if (token) adminSessions.delete(token);
+    if (token) sessions.delete(token);
     return null;
   }
   return token;
@@ -177,7 +181,7 @@ function getAdminSession(req) {
 
 setInterval(() => {
   const now = Date.now();
-  for (const [token, expires] of adminSessions) if (expires <= now) adminSessions.delete(token);
+  for (const sessions of [adminSessions,staffSessions]) for (const [token, expires] of sessions) if (expires <= now) sessions.delete(token);
   for (const [ip, entry] of loginAttempts) if (entry.expires <= now) loginAttempts.delete(ip);
 }, 60000).unref();
 
@@ -377,7 +381,14 @@ function serveStatic(req, res, relPath, statusCode = 200) {
 
 const server = createServer({ requestTimeout: 15000 }, async (req, res) => {
   try {
-    const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    let pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    req.staffRoute=pathname.startsWith('/api/staff/');
+    if(req.staffRoute){
+      const route=pathname.slice('/api/staff/'.length);
+      const allowed=/^(login|me|logout|push|push\/test|orders|orders\/[a-f0-9-]{36}|calls\/[a-f0-9-]{36})$/.test(route);
+      if(!allowed)throw new HttpError(403,'Personel yetkisi yok.');
+      pathname='/api/admin/'+route;
+    }
 
     req.isAdminRoute = pathname === ADMIN_PATH || pathname === ADMIN_PATH + '/' || pathname.startsWith('/api/admin/');
     if (pathname.startsWith('/api/admin/') && !['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
@@ -426,22 +437,24 @@ const server = createServer({ requestTimeout: 15000 }, async (req, res) => {
 
     /* Admin Auth: Login */
     if (req.method === 'POST' && pathname === '/api/admin/login') {
-      const ip = req.socket.remoteAddress || 'unknown';
+      const ip = (req.staffRoute?'staff:':'admin:')+(req.socket.remoteAddress || 'unknown');
+      const password=req.staffRoute?STAFF_PASSWORD:ADMIN_PASSWORD;
+      const sessions=req.staffRoute?staffSessions:adminSessions;
       checkLoginLimit(ip);
-      if (!ADMIN_PASSWORD) {
+      if (!password || (req.staffRoute&&password===ADMIN_PASSWORD)) {
         throw new HttpError(503, 'Sunucuda ADMIN_PASSWORD tanımlanmadığı için yönetim girişi kapalı.');
       }
       const data = await readJson(req);
-      if (!checkPassword(data.password)) {
+      if (!checkPassword(data.password,password)) {
         recordLoginFailure(ip);
         throw new HttpError(401, 'Şifre hatalı.');
       }
       loginAttempts.delete(ip);
       const token = randomBytes(32).toString('hex');
       const previous = getAdminSession(req);
-      if (previous) adminSessions.delete(previous);
-      adminSessions.set(token, Date.now() + SESSION_TTL);
-      return send(req, res, 200, { ok: true }, undefined, { 'Set-Cookie': adminCookie(token, SESSION_TTL / 1000) });
+      if (previous) sessions.delete(previous);
+      sessions.set(token, Date.now() + SESSION_TTL);
+      return send(req, res, 200, { ok: true }, undefined, { 'Set-Cookie': adminCookie(token, SESSION_TTL / 1000, req.staffRoute) });
     }
 
     /* Admin Auth: Session Verify */
@@ -453,8 +466,8 @@ const server = createServer({ requestTimeout: 15000 }, async (req, res) => {
     /* Admin Auth: Logout */
     if (req.method === 'POST' && pathname === '/api/admin/logout') {
       const token = getAdminSession(req);
-      if (token) adminSessions.delete(token);
-      return send(req, res, 200, { ok: true }, undefined, { 'Set-Cookie': adminCookie('', 0) });
+      if (token) (req.staffRoute?staffSessions:adminSessions).delete(token);
+      return send(req, res, 200, { ok: true }, undefined, { 'Set-Cookie': adminCookie('', 0, req.staffRoute) });
     }
 
 
@@ -635,9 +648,11 @@ const server = createServer({ requestTimeout: 15000 }, async (req, res) => {
     if (req.method === 'PATCH' && adminOrder) {
       if (!getAdminSession(req)) throw new HttpError(401, 'Yetkisiz işlem. Lütfen yeniden giriş yapın.');
       const data = await readJson(req);
+      if (req.staffRoute && !['hazirlaniyor','serviste'].includes(data.status)) throw new HttpError(403,'Personel bu işlemi yapamaz.');
       if (!ORDER_STATUSES.includes(data.status)) throw new HttpError(400, 'Geçersiz sipariş durumu.');
       const order = ordersState.list.find(o => o.id === adminOrder[1]);
       if (!order) throw new HttpError(404, 'Sipariş bulunamadı.');
+      if(req.staffRoute && !((order.status==='yeni'&&data.status==='hazirlaniyor')||(order.status==='hazirlaniyor'&&data.status==='serviste')))throw new HttpError(409,'Sipariş durumu değişmiş.');
       order.status = data.status;
       order.updated = Date.now();
       saveOrders();
