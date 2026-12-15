@@ -1,0 +1,41 @@
+name: Staff integration smoke test
+on:
+  push:
+    branches: [admin-sade-arayuz, main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate JavaScript
+        run: |
+          node --check server.mjs
+          node --check firebase-push.mjs
+          node --check yeni-tasarim/firebase-messaging-sw.js
+          node --input-type=module -e 'import {readFileSync,writeFileSync} from "node:fs";let s=readFileSync("yeni-tasarim/personel.html","utf8").match(/<script type="module">([\s\S]*?)<\/script>/)[1];writeFileSync("/tmp/staff.mjs",s)'
+          node --check /tmp/staff.mjs
+      - name: Test isolated server without live data
+        run: |
+          set -eu
+          export DATA_DIR="$(mktemp -d)" ADMIN_PASSWORD="isolated-smoke-test-only" HOST=127.0.0.1 PORT=3000
+          node server.mjs > /tmp/yiyingari-test.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/yiyingari-test.log' EXIT
+          for i in $(seq 1 20); do if curl -fsS http://127.0.0.1:3000/api/tables >/dev/null; then break; fi; sleep 1; done
+          curl -fsS http://127.0.0.1:3000/personel.html | grep -q 'Personel paneli'
+          curl -fsS http://127.0.0.1:3000/firebase-messaging-sw.js | grep -q 'onBackgroundMessage'
+          curl -fsS http://127.0.0.1:3000/personel.webmanifest | grep -q 'standalone'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/api/admin/push)" = 401
+          curl -fsS -c /tmp/staff.cookies -H 'Origin: http://127.0.0.1:3000' -H 'Content-Type: application/json' -d '{"password":"isolated-smoke-test-only"}' http://127.0.0.1:3000/api/admin/login
+          curl -fsS -b /tmp/staff.cookies http://127.0.0.1:3000/api/admin/push
+          curl -fsS -H 'Content-Type: application/json' -d '{"table":5,"items":[{"id":0,"qty":2}]}' http://127.0.0.1:3000/api/orders
+          curl -fsS -H 'Content-Type: application/json' -d '{"type":"garson"}' http://127.0.0.1:3000/api/tables/5/call
+          curl -fsS -b /tmp/staff.cookies http://127.0.0.1:3000/api/admin/orders > /tmp/staff-orders.json
+          node -e 'const x=require("/tmp/staff-orders.json");if(!x.orders.some(o=>o.table===5&&o.status==="yeni")||!x.calls.some(c=>c.table===5))process.exit(1)'
