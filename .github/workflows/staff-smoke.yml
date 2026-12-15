@@ -24,7 +24,7 @@ jobs:
       - name: Test isolated server without live data
         run: |
           set -eu
-          export DATA_DIR="$(mktemp -d)" ADMIN_PASSWORD="isolated-smoke-test-only" HOST=127.0.0.1 PORT=3000
+          export DATA_DIR="$(mktemp -d)" ADMIN_PASSWORD="isolated-smoke-test-only" STAFF_PASSWORD="isolated-staff-test-only" HOST=127.0.0.1 PORT=3000
           node server.mjs > /tmp/yiyingari-test.log 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true; cat /tmp/yiyingari-test.log' EXIT
@@ -39,3 +39,9 @@ jobs:
           curl -fsS -H 'Content-Type: application/json' -d '{"type":"garson"}' http://127.0.0.1:3000/api/tables/5/call
           curl -fsS -b /tmp/staff.cookies http://127.0.0.1:3000/api/admin/orders > /tmp/staff-orders.json
           node -e 'const x=require("/tmp/staff-orders.json");if(!x.orders.some(o=>o.table===5&&o.status==="yeni")||!x.calls.some(c=>c.table===5))process.exit(1)'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -b /tmp/staff.cookies http://127.0.0.1:3000/api/staff/me)" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Origin: http://127.0.0.1:3000' -H 'Content-Type: application/json' -d '{"password":"isolated-smoke-test-only"}' http://127.0.0.1:3000/api/staff/login)" = 401
+          curl -fsS -c /tmp/employee.cookies -H 'Origin: http://127.0.0.1:3000' -H 'Content-Type: application/json' -d '{"password":"isolated-staff-test-only"}' http://127.0.0.1:3000/api/staff/login
+          curl -fsS -b /tmp/employee.cookies http://127.0.0.1:3000/api/staff/orders >/dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' -b /tmp/employee.cookies http://127.0.0.1:3000/api/admin/me)" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' -b /tmp/employee.cookies http://127.0.0.1:3000/api/staff/prices)" = 403
